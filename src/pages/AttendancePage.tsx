@@ -5,6 +5,7 @@ import { useAttendanceRecords, type AttendanceFilters } from '../hooks/useAttend
 import { useStudents } from '../hooks/useStudents';
 import type { Batch, AttendanceRecord } from '../types';
 import apiClient from '../utils/apiClient';
+import { AlertDialog } from '../components/AlertDialog';
 
 /**
  * AttendancePage
@@ -123,19 +124,7 @@ const AttendancePage: React.FC = () => {
       <div className="hc-dashboard">
         <div className="hc-dashboard-content">
           {/* Toast notification */}
-          {toast && (
-            <div
-              className={`fixed top-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium shadow-lg transition-all ${
-                toast.type === 'success'
-                  ? 'bg-green-50 text-green-800 border border-green-200'
-                  : 'bg-red-50 text-red-800 border border-red-200'
-              }`}
-              role="alert"
-              aria-live="polite"
-            >
-              {toast.message}
-            </div>
-          )}
+          <AlertDialog message={toast?.message} tone={toast?.type === 'success' ? 'success' : 'error'} onClose={() => setToast(null)} />
 
           {/* Page Header */}
           <div className="page-header">

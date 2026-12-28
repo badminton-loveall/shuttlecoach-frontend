@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import apiClient from '../utils/apiClient';
 import type { BatchStudentDrill } from '../hooks/useBatchStudentsDrills';
+import { AlertDialog } from './AlertDialog';
 
 interface Props {
   batchId: string;
@@ -62,7 +63,7 @@ export const CurriculumDayControl: React.FC<Props> = ({ batchId, date, students,
       <button type="button" className="text-action" onClick={() => void run(() => apiClient.delete('/curriculum-days/overrides', { data: target }))}>
         Reset to automatic
       </button>
-      {error && <span className="text-small" role="alert">{error}</span>}
+      <AlertDialog message={error} onClose={() => setError('')} />
     </div>
   );
 };

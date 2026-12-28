@@ -5,6 +5,8 @@ import type { Sport } from '../constants/sports';
 import type { CreateDrillPayload, UpdateDrillPayload } from '../hooks/useAdminDrills';
 import { getDrillCategoryOptions } from '../constants/drillCatalogCategories';
 import './AdminDrillCatalog.css';
+import { Modal } from './Modal';
+import { askConfirm } from '../utils/askConfirm';
 
 /**
  * AdminDrillCatalog
@@ -123,7 +125,7 @@ export const AdminDrillCatalog: React.FC = () => {
   };
 
   const handleArchive = async (drillId: string, drillName: string) => {
-    const confirmed = window.confirm(
+    const confirmed = await askConfirm(
       `Are you sure you want to archive "${drillName}"? This will remove it from the marketplace.`
     );
     if (!confirmed) return;
@@ -134,6 +136,8 @@ export const AdminDrillCatalog: React.FC = () => {
       // Error is handled by the hook
     }
   };
+
+  const editingDrill = (drills as unknown as DrillRecord[]).find((d) => d.id === editingDrillId);
 
   return (
     <div className="admin-drill-catalog">
@@ -147,10 +151,10 @@ export const AdminDrillCatalog: React.FC = () => {
         </div>
         <button
           className="admin-drill-catalog__create-btn"
-          onClick={() => setShowCreateForm(!showCreateForm)}
+          onClick={() => setShowCreateForm(true)}
           aria-expanded={showCreateForm}
         >
-          {showCreateForm ? 'Cancel' : '+ Create Drill'}
+          + Create Drill
         </button>
       </div>
 
@@ -170,12 +174,12 @@ export const AdminDrillCatalog: React.FC = () => {
 
       {/* Create Form */}
       {showCreateForm && (
+        <Modal title="New Drill" onClose={() => setShowCreateForm(false)}>
         <form
           className="admin-drill-catalog__form"
           onSubmit={handleCreateSubmit}
           aria-label="Create drill form"
         >
-          <h2 className="admin-drill-catalog__form-title">New Drill</h2>
           <div className="admin-drill-catalog__form-grid">
             <div className="admin-drill-catalog__field">
               <label htmlFor="create-name" className="admin-drill-catalog__label">
@@ -268,6 +272,7 @@ export const AdminDrillCatalog: React.FC = () => {
             </button>
           </div>
         </form>
+        </Modal>
       )}
 
       {/* Filters */}
@@ -340,111 +345,7 @@ export const AdminDrillCatalog: React.FC = () => {
             <tbody>
               {drills.map((drill) => {
                 const drillRecord = drill as unknown as DrillRecord;
-                const isEditing = editingDrillId === drillRecord.id;
 
-                if (isEditing) {
-                  return (
-                    <tr key={drillRecord.id} className="admin-drill-catalog__row admin-drill-catalog__row--editing">
-                      <td colSpan={4}>
-                        <form
-                          className="admin-drill-catalog__inline-edit"
-                          onSubmit={handleEditSubmit}
-                          aria-label={`Edit drill: ${drillRecord.name}`}
-                        >
-                          <div className="admin-drill-catalog__edit-grid">
-                            <div className="admin-drill-catalog__field">
-                              <label htmlFor={`edit-name-${drillRecord.id}`} className="admin-drill-catalog__label">
-                                Name *
-                              </label>
-                              <input
-                                id={`edit-name-${drillRecord.id}`}
-                                type="text"
-                                className="admin-drill-catalog__input"
-                                value={editName}
-                                onChange={(e) => setEditName(e.target.value)}
-                                required
-                              />
-                            </div>
-                            <div className="admin-drill-catalog__field">
-                              <label htmlFor={`edit-sport-${drillRecord.id}`} className="admin-drill-catalog__label">
-                                Sport *
-                              </label>
-                              <select
-                                id={`edit-sport-${drillRecord.id}`}
-                                className="admin-drill-catalog__select"
-                                value={editSport}
-                                onChange={(e) => setEditSport(e.target.value as Sport)}
-                                required
-                              >
-                                {SUPPORTED_SPORTS.map((sport) => (
-                                  <option key={sport} value={sport}>
-                                    {SPORT_LABELS[sport]}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <div className="admin-drill-catalog__field">
-                              <label htmlFor={`edit-category-${drillRecord.id}`} className="admin-drill-catalog__label">
-                                Category *
-                              </label>
-                              <select
-                                id={`edit-category-${drillRecord.id}`}
-                                className="admin-drill-catalog__select"
-                                value={editCategory}
-                                onChange={(e) => setEditCategory(e.target.value)}
-                                required
-                              >
-                                <option value="">Select category</option>
-                                {categoryOptions.map((cat) => (
-                                  <option key={cat} value={cat}>
-                                    {cat}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <div className="admin-drill-catalog__field">
-                              <label htmlFor={`edit-video-url-${drillRecord.id}`} className="admin-drill-catalog__label">
-                                Video URL
-                              </label>
-                              <input
-                                id={`edit-video-url-${drillRecord.id}`}
-                                type="url"
-                                className="admin-drill-catalog__input"
-                                value={editVideoUrl}
-                                onChange={(e) => setEditVideoUrl(e.target.value)}
-                                placeholder="https://youtube.com/watch?v=..."
-                              />
-                            </div>
-                            <div className="admin-drill-catalog__field admin-drill-catalog__field--full">
-                              <label htmlFor={`edit-description-${drillRecord.id}`} className="admin-drill-catalog__label">
-                                Description
-                              </label>
-                              <textarea
-                                id={`edit-description-${drillRecord.id}`}
-                                className="admin-drill-catalog__textarea"
-                                value={editDescription}
-                                onChange={(e) => setEditDescription(e.target.value)}
-                                rows={2}
-                              />
-                            </div>
-                          </div>
-                          <div className="admin-drill-catalog__edit-actions">
-                            <button type="submit" className="admin-drill-catalog__btn-primary">
-                              Save
-                            </button>
-                            <button
-                              type="button"
-                              className="admin-drill-catalog__btn-secondary"
-                              onClick={handleEditCancel}
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        </form>
-                      </td>
-                    </tr>
-                  );
-                }
 
                 return (
                   <tr key={drillRecord.id} className="admin-drill-catalog__row">
@@ -483,6 +384,105 @@ export const AdminDrillCatalog: React.FC = () => {
             </tbody>
           </table>
         </div>
+      )}
+      {editingDrill && (
+        <Modal title="Edit Drill" onClose={handleEditCancel}>
+                        <form
+                          className="admin-drill-catalog__inline-edit"
+                          onSubmit={handleEditSubmit}
+                          aria-label={`Edit drill: ${editingDrill.name}`}
+                        >
+                          <div className="admin-drill-catalog__edit-grid">
+                            <div className="admin-drill-catalog__field">
+                              <label htmlFor={`edit-name-${editingDrill.id}`} className="admin-drill-catalog__label">
+                                Name *
+                              </label>
+                              <input
+                                id={`edit-name-${editingDrill.id}`}
+                                type="text"
+                                className="admin-drill-catalog__input"
+                                value={editName}
+                                onChange={(e) => setEditName(e.target.value)}
+                                required
+                              />
+                            </div>
+                            <div className="admin-drill-catalog__field">
+                              <label htmlFor={`edit-sport-${editingDrill.id}`} className="admin-drill-catalog__label">
+                                Sport *
+                              </label>
+                              <select
+                                id={`edit-sport-${editingDrill.id}`}
+                                className="admin-drill-catalog__select"
+                                value={editSport}
+                                onChange={(e) => setEditSport(e.target.value as Sport)}
+                                required
+                              >
+                                {SUPPORTED_SPORTS.map((sport) => (
+                                  <option key={sport} value={sport}>
+                                    {SPORT_LABELS[sport]}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <div className="admin-drill-catalog__field">
+                              <label htmlFor={`edit-category-${editingDrill.id}`} className="admin-drill-catalog__label">
+                                Category *
+                              </label>
+                              <select
+                                id={`edit-category-${editingDrill.id}`}
+                                className="admin-drill-catalog__select"
+                                value={editCategory}
+                                onChange={(e) => setEditCategory(e.target.value)}
+                                required
+                              >
+                                <option value="">Select category</option>
+                                {categoryOptions.map((cat) => (
+                                  <option key={cat} value={cat}>
+                                    {cat}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <div className="admin-drill-catalog__field">
+                              <label htmlFor={`edit-video-url-${editingDrill.id}`} className="admin-drill-catalog__label">
+                                Video URL
+                              </label>
+                              <input
+                                id={`edit-video-url-${editingDrill.id}`}
+                                type="url"
+                                className="admin-drill-catalog__input"
+                                value={editVideoUrl}
+                                onChange={(e) => setEditVideoUrl(e.target.value)}
+                                placeholder="https://youtube.com/watch?v=..."
+                              />
+                            </div>
+                            <div className="admin-drill-catalog__field admin-drill-catalog__field--full">
+                              <label htmlFor={`edit-description-${editingDrill.id}`} className="admin-drill-catalog__label">
+                                Description
+                              </label>
+                              <textarea
+                                id={`edit-description-${editingDrill.id}`}
+                                className="admin-drill-catalog__textarea"
+                                value={editDescription}
+                                onChange={(e) => setEditDescription(e.target.value)}
+                                rows={2}
+                              />
+                            </div>
+                          </div>
+                          <div className="admin-drill-catalog__edit-actions">
+                            <button type="submit" className="admin-drill-catalog__btn-primary">
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-drill-catalog__btn-secondary"
+                              onClick={handleEditCancel}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </form>
+        </Modal>
       )}
     </div>
   );

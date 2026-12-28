@@ -7,6 +7,8 @@ import { SPORT_LABELS } from '../constants/sports';
 import { DEFAULT_DRILL_CATALOG_CATEGORIES, getDrillCategoryOptions } from '../constants/drillCatalogCategories';
 import apiClient from '../utils/apiClient';
 import '../styles/pages.css';
+import { AlertDialog } from './AlertDialog';
+import { askConfirm } from '../utils/askConfirm';
 
 /**
  * AdminMarketplace Component
@@ -622,7 +624,7 @@ export const AdminMarketplace: React.FC = () => {
   const handleResetToDraft = async () => {
     if (!viewing) return;
     if (
-      !window.confirm(
+      !await askConfirm(
         `Reset "${viewing.name}" to draft? It will be pulled from the marketplace and any packages will be unpublished.`
       )
     ) {
@@ -820,17 +822,8 @@ export const AdminMarketplace: React.FC = () => {
         </p>
       </div>
 
-      {successMessage && (
-        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-4 py-3 rounded-md text-sm">
-          {successMessage}
-        </div>
-      )}
-      {error && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 px-4 py-3 rounded-md text-sm flex items-center justify-between">
-          <span>{error}</span>
-          <button onClick={fetchSets} className="btn btn-secondary text-xs ml-2">Retry</button>
-        </div>
-      )}
+      <AlertDialog message={successMessage} tone="success" onClose={() => setSuccessMessage(null)} />
+      <AlertDialog message={error} onClose={() => setError(null)} onRetry={() => void fetchSets()} />
 
       <div className="marketplace-toolbar">
         <div className="marketplace-toolbar__filters" role="tablist" aria-label="Marketplace view">

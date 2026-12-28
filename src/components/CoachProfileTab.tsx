@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { User, UserRole } from '../types';
 import { validateProfileForm } from '../utils/validation';
 import type { ProfileFormData, ValidationErrors } from '../utils/validation';
+import { AlertDialog } from './AlertDialog';
 
 /**
  * CoachProfileTab Component (Read-Only & Edit Modes)
@@ -151,16 +152,7 @@ export const CoachProfileTab: React.FC<CoachProfileTabProps> = ({
     return (
       <form onSubmit={handleSave} className="space-y-6 p-[24px]" noValidate>
         {/* Error banner if submission failed */}
-        {errors.submit && (
-          <div 
-            className="bg-red-50 border border-red-200 rounded-lg p-4"
-            role="alert"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            <p className="text-sm text-red-800">{errors.submit}</p>
-          </div>
-        )}
+        <AlertDialog message={errors.submit} onClose={() => setErrors(({ submit: _, ...rest }) => rest)} />
 
         {/* Personal Information Section */}
         <div>

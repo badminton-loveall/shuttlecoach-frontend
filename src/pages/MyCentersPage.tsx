@@ -4,6 +4,7 @@ import DashboardLayout from '../components/DashboardLayout';
 import { useAuth, useSwitchCenter } from '../contexts/AuthContext';
 import apiClient from '../utils/apiClient';
 import '../styles/pages.css';
+import { AlertDialog } from '../components/AlertDialog';
 
 interface CenterSummary {
   centerId: string;
@@ -60,7 +61,7 @@ const MyCentersPage: React.FC = () => {
             </div>
           </div>
 
-          {error && <div className="alert-base alert-warning">{error}</div>}
+          <AlertDialog message={error} onClose={() => setError('')} />
 
           {centers && (
             <div className="table-container">

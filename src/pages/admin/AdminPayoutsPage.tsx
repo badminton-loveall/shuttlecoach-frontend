@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import apiClient from '../../utils/apiClient';
 import type { CoachRoyalty, CoachRoyaltyTotals } from '../../types';
 import '../../styles/pages.css';
+import { AlertDialog } from '../../components/AlertDialog';
+import { askConfirm } from '../../utils/askConfirm';
 
 /**
  * AdminPayoutsPage
@@ -57,7 +59,7 @@ export const AdminPayoutsPage: React.FC = () => {
   }, [successMessage]);
 
   const handlePayOut = async (coach: CoachRoyaltyTotals) => {
-    const confirmed = window.confirm(
+    const confirmed = await askConfirm(
       `Mark ${formatPrice(coach.pendingAmount)} as paid to ${coach.coachName}? This only records that you've sent it — it doesn't move any money.`
     );
     if (!confirmed) return;
@@ -88,17 +90,8 @@ export const AdminPayoutsPage: React.FC = () => {
         </div>
       </div>
 
-      {successMessage && (
-        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-4 py-3 rounded-md text-sm">
-          {successMessage}
-        </div>
-      )}
-      {error && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 px-4 py-3 rounded-md text-sm flex items-center justify-between">
-          <span>{error}</span>
-          <button onClick={fetchData} className="btn btn-secondary text-xs ml-2">Retry</button>
-        </div>
-      )}
+      <AlertDialog message={successMessage} tone="success" onClose={() => setSuccessMessage(null)} />
+      <AlertDialog message={error} onClose={() => setError(null)} onRetry={() => void fetchData()} />
 
       {loading ? (
         <div className="card p-6 text-center text-[var(--text-secondary)]">Loading...</div>

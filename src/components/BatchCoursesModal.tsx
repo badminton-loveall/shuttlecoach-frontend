@@ -3,6 +3,7 @@ import apiClient from '../utils/apiClient';
 import { useCourses } from '../hooks/useCourses';
 import { CourseList, type ListedCourse } from './CourseList';
 import './Practice.css';
+import { askConfirm } from '../utils/askConfirm';
 
 interface BatchCourses {
   plan: ListedCourse[];
@@ -59,10 +60,10 @@ const BatchCoursesModal: React.FC<Props> = ({ batch, onClose }) => {
       return 'Saved.';
     });
 
-  const start = (courseId: string) => {
+  const start = async (courseId: string) => {
     const course = dayWise.find((c) => c.id === courseId);
     const count = data?.students.filter((s) => !s.ownPlan && s.course !== course?.name).length ?? 0;
-    if (!window.confirm(`Start ${course?.name} today for ${count} student${count === 1 ? '' : 's'}?`)) return;
+    if (!await askConfirm(`Start ${course?.name} today for ${count} student${count === 1 ? '' : 's'}?`)) return;
     void run(async () => {
       const { data: result } = await apiClient.post<{ started: number }>(`${url}/start`, {
         courseId,
@@ -84,7 +85,7 @@ const BatchCoursesModal: React.FC<Props> = ({ batch, onClose }) => {
             <fieldset disabled={busy} style={{ border: 0, margin: 0, padding: 0 }}>
               <p className="practice__row">{current ? `Current course: ${current.name}` : 'No course started for this batch yet.'}</p>
               <div className="practice__row">
-                <select className="input" aria-label="Start a course for this batch" value="" onChange={(e) => e.target.value && start(e.target.value)}>
+                <select className="input" aria-label="Start a course for this batch" value="" onChange={(e) => e.target.value && void start(e.target.value)}>
                   <option value="">Start a course for this batch…</option>
                   {dayWise.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>

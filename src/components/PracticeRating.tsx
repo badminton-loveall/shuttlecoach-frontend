@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import apiClient from '../utils/apiClient';
 import { usePracticeHistory, notifyPracticeChanged } from '../hooks/usePracticeHistory';
 import './Practice.css';
+import { AlertDialog } from './AlertDialog';
 
 const LEVELS = [0, 1, 2, 3, 4];
 
@@ -61,7 +62,7 @@ export const PracticeRating: React.FC<{ studentId: string; date: string }> = ({ 
           </select>
         </div>
       ))}
-      {saveError && <p className="text-small" role="alert">{saveError}</p>}
+      <AlertDialog message={saveError} onClose={() => setSaveError('')} />
     </div>
   );
 };

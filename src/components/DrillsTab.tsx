@@ -3,6 +3,7 @@ import type { Drill } from '../types';
 import apiClient from '../utils/apiClient';
 import { getDrillCategoryOptions } from '../constants/drillCatalogCategories';
 import '../styles/pages.css';
+import { AlertDialog } from './AlertDialog';
 
 /**
  * DrillsTab Component
@@ -244,21 +245,10 @@ export const DrillsTab: React.FC<DrillsTabProps> = ({ readOnly, onGoToMarketplac
   return (
     <div className="space-y-4">
       {/* Success feedback */}
-      {successMessage && (
-        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-4 py-3 rounded-md text-sm">
-          {successMessage}
-        </div>
-      )}
+      <AlertDialog message={successMessage} tone="success" onClose={() => setSuccessMessage(null)} />
 
       {/* Error feedback (inline) */}
-      {error && drills.length > 0 && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 px-4 py-3 rounded-md text-sm flex items-center justify-between">
-          <span>{error}</span>
-          <button onClick={fetchDrills} className="btn btn-secondary text-xs ml-2">
-            Retry
-          </button>
-        </div>
-      )}
+      <AlertDialog message={drills.length > 0 ? error : null} onClose={() => setError(null)} onRetry={() => void fetchDrills()} />
 
       {/* Header — same title/description style as the Marketplace tab */}
       <div className="marketplace-page-header">

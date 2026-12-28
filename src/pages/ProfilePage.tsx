@@ -4,6 +4,7 @@ import apiClient from '../utils/apiClient';
 import DashboardLayout from '../components/DashboardLayout';
 import ThemeToggle from '../components/ThemeToggle';
 import '../styles/pages.css';
+import { AlertDialog } from '../components/AlertDialog';
 
 /**
  * ProfilePage Component
@@ -195,17 +196,9 @@ export const ProfilePage: React.FC = () => {
                 Enter your current password and choose a new one.
               </p>
 
-              {successMessage && (
-                <div style={{ padding: '0.5rem 0.75rem', marginBottom: '0.75rem', borderRadius: 'var(--radius-sm)', backgroundColor: 'rgba(34, 197, 94, 0.1)', border: '1px solid rgba(34, 197, 94, 0.3)', color: 'var(--color-success)', fontSize: 'var(--font-sm)' }} role="alert">
-                  {successMessage}
-                </div>
-              )}
+              <AlertDialog message={successMessage} tone="success" onClose={() => setSuccessMessage('')} />
 
-              {errors.general && (
-                <div style={{ padding: '0.5rem 0.75rem', marginBottom: '0.75rem', borderRadius: 'var(--radius-sm)', backgroundColor: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', color: 'var(--color-danger)', fontSize: 'var(--font-sm)' }} role="alert">
-                  {errors.general}
-                </div>
-              )}
+              <AlertDialog message={errors.general} onClose={() => setErrors(({ general: _, ...rest }) => rest)} />
 
               <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 <div>

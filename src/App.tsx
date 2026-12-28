@@ -353,7 +353,7 @@ function App() {
             <Route path="accounting" element={<AdminAccountingPage />} />
             <Route path="payouts" element={<AdminPayoutsPage />} />
             <Route path="leads" element={<AdminLeadsPage />} />
-            <Route path="multi-center-coaches" element={<MultiCenterCoachesPage />} />
+            <Route path="coaches" element={<MultiCenterCoachesPage />} />
           </Route>
 
           {/* Password Management - Public Routes */}

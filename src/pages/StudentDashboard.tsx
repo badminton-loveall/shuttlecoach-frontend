@@ -4,6 +4,7 @@ import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { SkillRadarChart } from '../components/SkillRadarChart';
 import { LeaveRequestForm } from '../components/LeaveRequestForm';
+import { Modal } from '../components/Modal';
 import { SessionCard } from '../components/SessionCard';
 import { StatCard } from '../components/StatCard';
 import { useStudent } from '../hooks/useStudent';
@@ -338,25 +339,27 @@ export const StudentDashboard: React.FC = () => {
           {/* Leave Request Section */}
           {student.batchId && (
             <div className="shadow-md" style={{ borderRadius: 'var(--radius-md)', padding: 'var(--space-lg)', backgroundColor: 'var(--surface-card)' }}>
-              <div className="flex items-center justify-between" style={{ marginBottom: showLeaveForm ? 'var(--space-md)' : '0' }}>
+              <div className="flex items-center justify-between" style={{ marginBottom: 0 }}>
                 <h2 style={sectionHeadingStyle}>
                   Leave Request
                 </h2>
                 <button
                   type="button"
-                  onClick={() => setShowLeaveForm((prev) => !prev)}
-                  className={`btn ${showLeaveForm ? 'btn-secondary' : 'btn-primary'}`}
+                  onClick={() => setShowLeaveForm(true)}
+                  className="btn btn-primary"
                 >
-                  {showLeaveForm ? 'Cancel' : 'Request Leave'}
+                  Request Leave
                 </button>
               </div>
               {showLeaveForm && (
+                <Modal title="Request Leave" onClose={() => setShowLeaveForm(false)}>
                 <LeaveRequestForm
                   studentId={student.id}
                   batchId={student.batchId}
                   onSuccess={() => setShowLeaveForm(false)}
                   onCancel={() => setShowLeaveForm(false)}
                 />
+                </Modal>
               )}
             </div>
           )}

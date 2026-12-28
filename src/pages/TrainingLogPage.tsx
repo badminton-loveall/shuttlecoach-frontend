@@ -7,6 +7,7 @@ import { useStudentEnrollments } from '../hooks/useStudentEnrollments';
 import { useStudentDrillRecords } from '../hooks/useStudentDrillRecords';
 import type { StudentDrillRecord } from '../types';
 import '../styles/pages.css';
+import { Modal } from '../components/Modal';
 
 /**
  * TrainingLogPage
@@ -64,7 +65,7 @@ const DrillRecordRow: React.FC<{
       <div className="drill-record-row__meta">
         <span className={`badge ${STATUS_BADGE_CLASS[record.status]}`}>{STATUS_LABEL[record.status]}</span>
         <span className="badge badge-secondary">{record.level != null ? `Lv ${record.level}` : '—'}</span>
-        {editable && !isEditing && (
+        {editable && (
           <button className="text-action text-action--primary" onClick={() => setIsEditing(true)}>
             Update
           </button>
@@ -72,6 +73,7 @@ const DrillRecordRow: React.FC<{
       </div>
 
       {isEditing && (
+        <Modal title={record.drillName || 'Update drill'} onClose={() => setIsEditing(false)}>
         <div className="drill-record-row__edit">
           <div className="form-group-inline">
             <label className="form-field-label">Status</label>
@@ -97,6 +99,7 @@ const DrillRecordRow: React.FC<{
             <button className="btn btn-secondary" disabled={saving} onClick={() => setIsEditing(false)}>Cancel</button>
           </div>
         </div>
+        </Modal>
       )}
     </div>
   );

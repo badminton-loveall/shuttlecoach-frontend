@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { LeaveType } from '../types';
 import { useCreateLeaveRequest } from '../hooks/useLeaveRequests';
 import type { CreateLeaveRequestData } from '../hooks/useLeaveRequests';
+import { AlertDialog } from './AlertDialog';
 
 /**
  * LeaveRequestForm Component
@@ -129,27 +130,10 @@ export const LeaveRequestForm: React.FC<LeaveRequestFormProps> = ({
   return (
     <form onSubmit={handleSubmit} className="w-full space-y-4">
       {/* Success message */}
-      {successMessage && (
-        <div
-          className="rounded-md bg-green-50 p-3 text-sm text-green-700 border border-green-200"
-          role="status"
-          aria-live="polite"
-        >
-          {successMessage}
-        </div>
-      )}
+      <AlertDialog message={successMessage} tone="success" onClose={() => setSuccessMessage('')} />
 
       {/* General error banner */}
-      {errors.submit && (
-        <div
-          className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-200"
-          role="alert"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          {errors.submit}
-        </div>
-      )}
+      <AlertDialog message={errors.submit} onClose={() => setErrors(({ submit: _, ...rest }) => rest)} />
 
       {/* Requested Date */}
       <div className="flex flex-col gap-1">

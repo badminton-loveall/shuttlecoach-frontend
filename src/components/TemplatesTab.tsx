@@ -4,6 +4,7 @@ import TemplateFormModal from './TemplateFormModal';
 import BatchInviteLinkModal from './BatchInviteLinkModal';
 import BatchCoursesModal from './BatchCoursesModal';
 import '../styles/pages.css';
+import { AlertDialog } from './AlertDialog';
 
 /**
  * TemplatesTab Component
@@ -187,24 +188,10 @@ const TemplatesTab = forwardRef<TemplatesTabHandle, TemplatesTabProps>(({ readOn
   return (
     <div className="space-y-4">
       {/* Success message */}
-      {successMessage && (
-        <div
-          className="p-3 bg-green-50 border border-green-200 rounded-md text-sm text-green-700"
-          role="status"
-        >
-          {successMessage}
-        </div>
-      )}
+      <AlertDialog message={successMessage} tone="success" onClose={() => setSuccessMessage(null)} />
 
       {/* Error banner (non-fatal, data still visible) */}
-      {error && templates.length > 0 && (
-        <div
-          className="p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700"
-          role="alert"
-        >
-          {error}
-        </div>
-      )}
+      <AlertDialog message={templates.length > 0 ? error : null} onClose={() => setError(null)} />
 
       {/* Template table */}
       {templates.length === 0 ? (

@@ -11,6 +11,7 @@ import { useStudentEnrollments } from '../hooks/useStudentEnrollments';
 import { useStudentDrillRecords } from '../hooks/useStudentDrillRecords';
 import type { CurriculumPlan, WeekPlan, Drill } from '../types';
 import '../styles/pages.css';
+import { askConfirm } from '../utils/askConfirm';
 
 /**
  * IndividualCurriculumPage
@@ -160,9 +161,9 @@ const IndividualCurriculumPage: React.FC = () => {
     setActiveWeek(newWeek.weekNumber);
   };
 
-  const handleRemoveWeek = (weekNumber: number) => {
+  const handleRemoveWeek = async (weekNumber: number) => {
     if (weeks.length <= 1) return;
-    if (!window.confirm(`Remove Week ${weekNumber}? The remaining weeks will be re-numbered.`)) return;
+    if (!await askConfirm(`Remove Week ${weekNumber}? The remaining weeks will be re-numbered.`)) return;
     const renumbered = weeks
       .filter((w) => w.weekNumber !== weekNumber)
       .map((w, i) => ({ ...w, weekNumber: i + 1 }));

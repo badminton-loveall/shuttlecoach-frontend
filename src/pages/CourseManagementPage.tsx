@@ -7,6 +7,8 @@ import { ShareCourseDialog } from '../components/ShareCourseDialog';
 import { useAuth } from '../contexts/AuthContext';
 import type { CourseSchedule, Drill } from '../types';
 import '../styles/pages.css';
+import { AlertDialog } from '../components/AlertDialog';
+import { askConfirm } from '../utils/askConfirm';
 
 /**
  * CourseManagementPage
@@ -96,14 +98,14 @@ const CourseManagementPage: React.FC = () => {
 
   // ─── Course List Selection ─────────────────────────────────────────────────
 
-  const handleCourseSelect = (courseId: string) => {
+  const handleCourseSelect = async (courseId: string) => {
     if (courseId === selectedCourseId) return;
-    if (isDirty && !window.confirm('You have unsaved changes. Discard and switch course?')) return;
+    if (isDirty && !await askConfirm('You have unsaved changes. Discard and switch course?')) return;
     void loadCourse(courseId);
   };
 
-  const handleNewCourseClick = () => {
-    if (isDirty && !window.confirm('You have unsaved changes. Discard and start a new course?')) return;
+  const handleNewCourseClick = async () => {
+    if (isDirty && !await askConfirm('You have unsaved changes. Discard and start a new course?')) return;
     resetEditor();
   };
 
@@ -177,7 +179,7 @@ const CourseManagementPage: React.FC = () => {
   };
 
   const handleDelete = async (courseId: string) => {
-    if (!window.confirm('Are you sure you want to delete this course? This action cannot be undone.')) return;
+    if (!await askConfirm('Are you sure you want to delete this course? This action cannot be undone.')) return;
 
     try {
       await deleteCourse(courseId);
@@ -248,12 +250,8 @@ const CourseManagementPage: React.FC = () => {
           </div>
 
           {/* API Error / Save Message */}
-          {apiError && (
-            <div className="alert-base alert-warning">{apiError}</div>
-          )}
-          {saveMessage && (
-            <div className="alert-base alert-success">{saveMessage}</div>
-          )}
+          <AlertDialog message={apiError} onClose={() => setApiError('')} />
+          <AlertDialog message={saveMessage} tone="success" onClose={() => setSaveMessage('')} />
 
           {/* Main: Course List | Editor */}
           <div className="curriculum-layout">

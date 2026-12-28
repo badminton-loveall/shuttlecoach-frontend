@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AlertDialog } from '../../components/AlertDialog';
 import apiClient from '../../utils/apiClient';
 import type { Center } from '../../types';
 import { SUPPORTED_SPORTS, SPORT_LABELS } from '../../constants/sports';
@@ -34,8 +35,9 @@ const INITIAL_FORM: CreateCenterForm = {
   sport: '',
 };
 
-export const CreateCenterPage: React.FC = () => {
+export const CreateCenterPage: React.FC<{ onDone?: () => void }> = ({ onDone }) => {
   const navigate = useNavigate();
+  const leave = () => (onDone ? onDone() : navigate('/admin/centers'));
   const [form, setForm] = useState<CreateCenterForm>(INITIAL_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof CreateCenterForm, string>>>({});
   const [serverError, setServerError] = useState<string | null>(null);
@@ -93,7 +95,7 @@ export const CreateCenterPage: React.FC = () => {
       };
 
       await apiClient.post('/admin/centers', payload);
-      navigate('/admin/centers');
+      leave();
     } catch (err: unknown) {
       if (
         err &&
@@ -114,24 +116,20 @@ export const CreateCenterPage: React.FC = () => {
     }
   };
 
-  const handleCancel = () => {
-    navigate('/admin/centers');
-  };
+  const handleCancel = leave;
 
   return (
     <div className="create-center-page">
-      <div className="create-center-page__header">
-        <h1 className="admin-page-title">Create Center</h1>
-        <p className="admin-page-subtitle">
-          Add a new coaching center to the platform
-        </p>
-      </div>
-
-      {serverError && (
-        <div className="create-center-page__server-error">
-          <p>{serverError}</p>
+      {!onDone && (
+        <div className="create-center-page__header">
+          <h1 className="admin-page-title">Create Center</h1>
+          <p className="admin-page-subtitle">
+            Add a new coaching center to the platform
+          </p>
         </div>
       )}
+
+      <AlertDialog message={serverError} onClose={() => setServerError(null)} />
 
       <form className="create-center-page__form" onSubmit={handleSubmit} noValidate>
         {/* Name */}

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import apiClient from '../../utils/apiClient';
 import type { LeadKind, LeadStatus, MarketingLead, MarketingLeadList } from '../../types';
 import './AdminLeadsPage.css';
+import { AlertDialog } from '../../components/AlertDialog';
 
 /**
  * AdminLeadsPage — the CRM for marketing-site submissions ("Request a demo"
@@ -149,7 +150,7 @@ export const AdminLeadsPage: React.FC = () => {
         </select>
       </div>
 
-      {error && <div className="leads-page__error" role="alert">{error}</div>}
+      <AlertDialog message={error} onClose={() => setError(null)} />
 
       <div className={`leads-page__body${selected ? ' leads-page__body--with-detail' : ''}`}>
         <div className="leads-page__table-card">

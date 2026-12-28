@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import apiClient from '../utils/apiClient';
 import '../styles/pages.css';
+import { AlertDialog } from './AlertDialog';
 
 /**
  * CoachAssignmentPanel Component
@@ -268,30 +269,10 @@ const CoachAssignmentPanel: React.FC<CoachAssignmentPanelProps> = ({ batchId, re
   return (
     <div className="space-y-4 p-4 border border-[var(--border-default)] rounded-lg bg-[var(--surface-card)]">
       {/* Success message */}
-      {successMessage && (
-        <div
-          className="p-2 bg-green-50 border border-green-200 rounded text-xs text-green-700"
-          role="status"
-        >
-          {successMessage}
-        </div>
-      )}
+      <AlertDialog message={successMessage} tone="success" onClose={() => setSuccessMessage(null)} />
 
       {/* Error banner */}
-      {error && (
-        <div
-          className="p-2 bg-red-50 border border-red-200 rounded text-xs text-red-700"
-          role="alert"
-        >
-          {error}
-          <button
-            onClick={() => setError(null)}
-            className="ml-2 underline text-red-600"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
+      <AlertDialog message={error} onClose={() => setError(null)} />
 
       {/* Header */}
       <div className="flex items-center justify-between">

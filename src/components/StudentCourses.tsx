@@ -5,6 +5,8 @@ import { notifyEnrollmentsChanged } from '../hooks/useStudentEnrollments';
 import { notifyPracticeChanged } from '../hooks/usePracticeHistory';
 import { CourseList, type ListedCourse } from './CourseList';
 import './Practice.css';
+import { AlertDialog } from './AlertDialog';
+import { askConfirm } from '../utils/askConfirm';
 
 interface Courses {
   current: { courseId: string; name: string; dayNumber: number | null; totalDays: number } | null;
@@ -54,10 +56,10 @@ export const StudentCourses: React.FC<{ studentId: string }> = ({ studentId }) =
   const saveQueue = (courseIds: string[]) =>
     run(() => apiClient.put(`/practice/students/${studentId}/queue`, { courseIds }));
 
-  const start = (courseId: string) => {
+  const start = async (courseId: string) => {
     const name = courses.find((c) => c.id === courseId)?.name;
     const warning = current?.dayNumber ? `${current.name} is not finished. ` : '';
-    if (!window.confirm(`${warning}Start ${name} today?`)) return;
+    if (!await askConfirm(`${warning}Start ${name} today?`)) return;
     void run(async () => {
       await apiClient.post(`/practice/students/${studentId}/start`, { courseId, date: today() });
       notifyEnrollmentsChanged();
@@ -77,7 +79,7 @@ export const StudentCourses: React.FC<{ studentId: string }> = ({ studentId }) =
       </p>
 
       <div className="practice__row">
-        <select className="input" aria-label="Start a course now" value="" onChange={(e) => e.target.value && start(e.target.value)}>
+        <select className="input" aria-label="Start a course now" value="" onChange={(e) => e.target.value && void start(e.target.value)}>
           <option value="">Start a course now…</option>
           {dayWise.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
@@ -100,7 +102,7 @@ export const StudentCourses: React.FC<{ studentId: string }> = ({ studentId }) =
           Earlier: {past.map((p) => `${p.name} (from ${p.start})`).join(', ')}
         </p>
       )}
-      {error && <p className="text-small" role="alert">{error}</p>}
+      <AlertDialog message={error} onClose={() => setError('')} />
     </div>
   );
 };

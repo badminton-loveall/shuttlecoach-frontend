@@ -3,6 +3,7 @@ import apiClient from '../utils/apiClient';
 import type { MarketplaceItem, CenterSubscription, MarketplaceItemCategory } from '../types';
 import { getTrialInfo, formatTrialLabel } from '../utils/subscriptionUtils';
 import '../styles/pages.css';
+import { AlertDialog } from './AlertDialog';
 
 /**
  * SubscriptionCatalog Component
@@ -112,16 +113,8 @@ export const SubscriptionCatalog: React.FC = () => {
         They're a one-time purchase, over in the Marketplace tab.
       </p>
 
-      {successMessage && (
-        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-4 py-3 rounded-md text-sm mb-4">
-          {successMessage}
-        </div>
-      )}
-      {error && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 px-4 py-3 rounded-md text-sm mb-4">
-          {error}
-        </div>
-      )}
+      <AlertDialog message={successMessage} tone="success" onClose={() => setSuccessMessage(null)} />
+      <AlertDialog message={error} onClose={() => setError(null)} />
 
       {loading ? (
         <div className="card p-6 text-center text-[var(--text-secondary)]">Loading marketplace...</div>

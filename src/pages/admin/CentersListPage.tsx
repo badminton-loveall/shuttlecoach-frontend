@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Modal } from '../../components/Modal';
+import { CreateCenterPage } from './CreateCenterPage';
 import apiClient from '../../utils/apiClient';
 import type { Center } from '../../types';
 import './CentersListPage.css';
@@ -17,6 +19,9 @@ export const CentersListPage: React.FC = () => {
   const [centers, setCenters] = useState<Center[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [creating, setCreating] = useState(false);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     const fetchCenters = async () => {
@@ -36,10 +41,12 @@ export const CentersListPage: React.FC = () => {
     };
 
     void fetchCenters();
-  }, []);
+  }, [version]);
 
-  const handleCreateCenter = () => {
-    navigate('/admin/centers/new');
+  const handleCreateCenter = () => setCreating(true);
+  const handleCreated = () => {
+    setCreating(false);
+    setVersion((v) => v + 1);
   };
 
   const handleCenterClick = (centerId: string) => {
@@ -222,6 +229,11 @@ export const CentersListPage: React.FC = () => {
             </button>
           ))}
         </div>
+      )}
+      {creating && (
+        <Modal title="Create Center" onClose={() => setCreating(false)}>
+          <CreateCenterPage onDone={handleCreated} />
+        </Modal>
       )}
     </div>
   );

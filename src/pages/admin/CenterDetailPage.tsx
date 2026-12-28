@@ -9,6 +9,8 @@ import { SUPPORTED_SPORTS, SPORT_LABELS } from '../../constants/sports';
 import type { Sport } from '../../constants/sports';
 import './CenterDetailPage.css';
 import '../../styles/pages.css';
+import { Modal } from '../../components/Modal';
+import { AlertDialog } from '../../components/AlertDialog';
 
 /**
  * CenterDetailPage
@@ -418,13 +420,48 @@ export const CenterDetailPage: React.FC = () => {
       <div className="center-detail-page__section">
         <h2 className="center-detail-page__section-title">Center Information</h2>
 
-        {editError && (
-          <div className="center-detail-page__inline-error">
-            <p>{editError}</p>
-          </div>
-        )}
 
-        {isEditing ? (
+          <div className="center-detail-page__info-grid">
+            <div className="center-detail-page__info-item">
+              <span className="center-detail-page__info-label">Location</span>
+              <span className="center-detail-page__info-value">
+                {center.location || '—'}
+              </span>
+            </div>
+            <div className="center-detail-page__info-item">
+              <span className="center-detail-page__info-label">Phone</span>
+              <span className="center-detail-page__info-value">
+                {center.contactPhone || '—'}
+              </span>
+            </div>
+            <div className="center-detail-page__info-item">
+              <span className="center-detail-page__info-label">Email</span>
+              <span className="center-detail-page__info-value">
+                {center.contactEmail || '—'}
+              </span>
+            </div>
+            <div className="center-detail-page__info-item">
+              <span className="center-detail-page__info-label">Plan</span>
+              <span className="center-detail-page__info-value center-detail-page__info-value--capitalize">
+                {center.planType || 'basic'}
+              </span>
+            </div>
+            <div className="center-detail-page__info-item">
+              <span className="center-detail-page__info-label">Sport</span>
+              <span className="center-detail-page__info-value center-detail-page__info-value--capitalize">
+                {center.sport ? SPORT_LABELS[center.sport as Sport] : 'None'}
+              </span>
+            </div>
+            <div className="center-detail-page__info-item">
+              <span className="center-detail-page__info-label">Marketplace</span>
+              <span className="center-detail-page__info-value">
+                {center.marketplaceEnabled === false ? 'Disabled' : 'Enabled'}
+              </span>
+            </div>
+          </div>
+        {isEditing && (
+          <Modal title="Edit Center" onClose={handleEditCancel}>
+            <AlertDialog message={editError} onClose={() => setEditError(null)} />
           <div className="center-detail-page__edit-form">
             <div className="center-detail-page__field">
               <label className="center-detail-page__label" htmlFor="edit-name">
@@ -551,45 +588,7 @@ export const CenterDetailPage: React.FC = () => {
               </button>
             </div>
           </div>
-        ) : (
-          <div className="center-detail-page__info-grid">
-            <div className="center-detail-page__info-item">
-              <span className="center-detail-page__info-label">Location</span>
-              <span className="center-detail-page__info-value">
-                {center.location || '—'}
-              </span>
-            </div>
-            <div className="center-detail-page__info-item">
-              <span className="center-detail-page__info-label">Phone</span>
-              <span className="center-detail-page__info-value">
-                {center.contactPhone || '—'}
-              </span>
-            </div>
-            <div className="center-detail-page__info-item">
-              <span className="center-detail-page__info-label">Email</span>
-              <span className="center-detail-page__info-value">
-                {center.contactEmail || '—'}
-              </span>
-            </div>
-            <div className="center-detail-page__info-item">
-              <span className="center-detail-page__info-label">Plan</span>
-              <span className="center-detail-page__info-value center-detail-page__info-value--capitalize">
-                {center.planType || 'basic'}
-              </span>
-            </div>
-            <div className="center-detail-page__info-item">
-              <span className="center-detail-page__info-label">Sport</span>
-              <span className="center-detail-page__info-value center-detail-page__info-value--capitalize">
-                {center.sport ? SPORT_LABELS[center.sport as Sport] : 'None'}
-              </span>
-            </div>
-            <div className="center-detail-page__info-item">
-              <span className="center-detail-page__info-label">Marketplace</span>
-              <span className="center-detail-page__info-value">
-                {center.marketplaceEnabled === false ? 'Disabled' : 'Enabled'}
-              </span>
-            </div>
-          </div>
+          </Modal>
         )}
       </div>
 
@@ -600,17 +599,9 @@ export const CenterDetailPage: React.FC = () => {
         <div className="center-detail-page__section">
           <h2 className="center-detail-page__section-title">Center Owner</h2>
 
-          {ownerActionError && (
-            <div className="center-detail-page__inline-error">
-              <p>{ownerActionError}</p>
-            </div>
-          )}
+          <AlertDialog message={ownerActionError} onClose={() => setOwnerActionError(null)} />
 
-          {ownerActionSuccess && (
-            <div className="center-detail-page__inline-success">
-              <p>{ownerActionSuccess}</p>
-            </div>
-          )}
+          <AlertDialog message={ownerActionSuccess} tone="success" onClose={() => setOwnerActionSuccess(null)} />
 
           <p className="center-detail-page__owner-email">
             {center.contactEmail}
@@ -684,11 +675,7 @@ export const CenterDetailPage: React.FC = () => {
           </button>
         </div>
 
-        {subsError && (
-          <div className="center-detail-page__inline-error">
-            <p>{subsError}</p>
-          </div>
-        )}
+        <AlertDialog message={subsError} onClose={() => setSubsError(null)} />
 
         {subscriptions.length === 0 ? (
           <div className="table-filter-section">
@@ -765,11 +752,6 @@ export const CenterDetailPage: React.FC = () => {
               </button>
             </div>
             <div className="modal-body space-y-3">
-              {subsError && (
-                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 px-4 py-3 rounded-md text-sm">
-                  {subsError}
-                </div>
-              )}
               <p className="text-sm text-[var(--text-secondary)]">
                 Only after the center has paid offline — activating here records the payment and unlocks the item
                 immediately.

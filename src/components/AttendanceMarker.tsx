@@ -6,6 +6,7 @@ import type {
   Student,
 } from '../types';
 import { useMarkAttendance, type MarkAttendanceEntry } from '../hooks/useAttendance';
+import { AlertDialog } from './AlertDialog';
 
 /**
  * AttendanceMarker Component
@@ -364,18 +365,10 @@ export const AttendanceMarker: React.FC<AttendanceMarkerProps> = ({
           </button>
 
           {/* Success Message */}
-          {submitSuccess && (
-            <p className="text-sm font-medium text-green-600" role="alert">
-              Attendance recorded successfully.
-            </p>
-          )}
+          <AlertDialog message={submitSuccess ? 'Attendance recorded successfully.' : null} tone="success" onClose={() => setSubmitSuccess(false)} />
 
           {/* Error Message */}
-          {submitError && (
-            <p className="text-sm font-medium text-red-600" role="alert">
-              {submitError}
-            </p>
-          )}
+          <AlertDialog message={submitError} onClose={() => reset()} />
         </div>
       )}
     </div>

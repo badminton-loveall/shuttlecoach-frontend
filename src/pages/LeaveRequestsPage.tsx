@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import DashboardLayout from '../components/DashboardLayout';
 import { useLeaveRequests, useReviewLeaveRequest } from '../hooks/useLeaveRequests';
 import type { LeaveRequestStatus, LeaveRequest } from '../types';
+import { AlertDialog } from '../components/AlertDialog';
 
 /**
  * LeaveRequestsPage
@@ -86,20 +87,7 @@ const LeaveRequestsPage: React.FC = () => {
       <div className="hc-dashboard">
         <div className="hc-dashboard-content">
           {/* Toast notification */}
-          {toast && (
-            <div
-              className={`fixed top-4 right-4 z-50 rounded-md px-4 py-3 text-sm font-medium shadow-lg transition-all ${
-                toast.type === 'success'
-                  ? 'bg-green-50 text-green-800'
-                  : 'bg-red-50 text-red-800'
-              }`}
-              style={{ border: '1px solid var(--border-default)' }}
-              role="alert"
-              aria-live="polite"
-            >
-              {toast.message}
-            </div>
-          )}
+          <AlertDialog message={toast?.message} tone={toast?.type === 'success' ? 'success' : 'error'} onClose={() => setToast(null)} />
 
           {/* Page Header */}
           <div className="page-header">

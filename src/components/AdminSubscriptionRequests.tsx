@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import type { CenterSubscription } from '../types';
 import apiClient from '../utils/apiClient';
 import '../styles/pages.css';
+import { AlertDialog } from './AlertDialog';
 
 /**
  * AdminSubscriptionRequests Component
@@ -79,19 +80,8 @@ export const AdminSubscriptionRequests: React.FC = () => {
         never appear here.
       </p>
 
-      {successMessage && (
-        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-4 py-3 rounded-md text-sm mb-4">
-          {successMessage}
-        </div>
-      )}
-      {error && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 px-4 py-3 rounded-md text-sm flex items-center justify-between mb-4">
-          <span>{error}</span>
-          <button onClick={fetchRequests} className="btn btn-secondary text-xs ml-2">
-            Retry
-          </button>
-        </div>
-      )}
+      <AlertDialog message={successMessage} tone="success" onClose={() => setSuccessMessage(null)} />
+      <AlertDialog message={error} onClose={() => setError(null)} onRetry={() => void fetchRequests()} />
 
       {loading ? (
         <div className="card p-6 text-center text-[var(--text-secondary)]">Loading requests...</div>

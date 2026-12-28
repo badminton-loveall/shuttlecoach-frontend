@@ -12,6 +12,7 @@ import { useAuth } from '../contexts/AuthContext';
 import apiClient from '../utils/apiClient';
 import { getTrialInfo, formatTrialLabel } from '../utils/subscriptionUtils';
 import '../styles/pages.css';
+import { AlertDialog } from './AlertDialog';
 
 /**
  * MarketplaceGallery Component
@@ -809,16 +810,8 @@ export const MarketplaceGallery: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {successMessage && (
-        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-4 py-3 rounded-md text-sm">
-          {successMessage}
-        </div>
-      )}
-      {errorMessage && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 px-4 py-3 rounded-md text-sm">
-          {errorMessage}
-        </div>
-      )}
+      <AlertDialog message={successMessage} tone="success" onClose={() => setSuccessMessage(null)} />
+      <AlertDialog message={errorMessage} onClose={() => setErrorMessage(null)} />
 
       {/* Header */}
       <div className="marketplace-page-header">
