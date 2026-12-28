@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { Drill } from '../types';
 import { useDrills } from '../hooks/useDrills';
-import { DRILL_CATEGORIES } from '../constants/drillCategories';
+import { getDrillCategoryOptions } from '../constants/drillCatalogCategories';
 import './CurriculumWeekEditor.css';
 
 /**
@@ -57,6 +57,10 @@ export const CurriculumWeekEditor: React.FC<CurriculumWeekEditorProps> = ({
   const { drills: allDrills } = useDrills({ annotatePackStatus: true });
   const [drillSearch, setDrillSearch] = useState('');
   const [drillCategory, setDrillCategory] = useState('All');
+  // Mirrors DrillsTab's category dropdown: fixed defaults unioned with every
+  // category actually in use on this center's drills, so a category that
+  // only exists here (not in the old hardcoded 5-item list) still shows up.
+  const categoryOptions = getDrillCategoryOptions(allDrills);
 
   const activeWeek = weeks.find((w) => w.weekNumber === activeWeekNum) ?? weeks[0];
   const assignedDrillIds = new Set(activeWeek?.drills.map((d) => d.id) ?? []);
@@ -153,7 +157,7 @@ export const CurriculumWeekEditor: React.FC<CurriculumWeekEditorProps> = ({
                 style={{ padding: '6px 8px', fontSize: '12px', width: 'auto' }}
               >
                 <option value="All">All</option>
-                {DRILL_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                {categoryOptions.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
           </div>
