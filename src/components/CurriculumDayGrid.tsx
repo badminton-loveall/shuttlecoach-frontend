@@ -3,21 +3,20 @@ import type { Drill, CourseSchedule } from '../types';
 import { useDrills } from '../hooks/useDrills';
 import { getDrillCategoryOptions } from '../constants/drillCatalogCategories';
 import apiClient from '../utils/apiClient';
-import { editSchedule, groupByDrillCategory } from '../utils/categorySchedule';
+import { editSchedule, drillsByDay } from '../utils/daySchedule';
 import './CurriculumDayGrid.css';
 
 /**
  * CurriculumDayGrid
  *
- * Day-based curriculum editor: one row per drill category (Backhand,
- * Forehand, …) and one column per day. A cell can hold several stacked
- * drills, and a drill always sits in its own category's row.
+ * Day-based curriculum editor: one column per day, each holding any mix of
+ * drills from any category.
  *
  * Left panel is a collapsible drill tree (grouped the same way DrillsTab's
  * category dropdown is computed, via getDrillCategoryOptions) with
  * multi-select checkboxes and inline rename (same PATCH /drills/:id DrillsTab
  * uses — a rename here shows up everywhere else immediately on refetch).
- * Right panel is the Category x Day grid.
+ * Right panel is the row of day columns.
  *
  * Drag and drop is implemented with native Pointer Events rather than a DnD
  * library: @dnd-kit was the original plan, but the npm registry is blocked
@@ -143,10 +142,8 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
 
   // ─── Schedule changes ──────────────────────────────────────────────────────
 
-  const categoryOf = (drillId: string) => drillById(drillId)?.category;
-
-  const changeSchedule = (change: Parameters<typeof editSchedule>[2]) =>
-    onScheduleChange(editSchedule(schedule, categoryOf, change));
+  const changeSchedule = (change: Parameters<typeof editSchedule>[1]) =>
+    onScheduleChange(editSchedule(schedule, change));
 
   const addDay = () => {
     if (schedule.totalDays >= maxDays) return;
@@ -218,21 +215,8 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
   // ─── Render ─────────────────────────────────────────────────────────────────
 
   const dayNumbers = Array.from({ length: schedule.totalDays }, (_, i) => i + 1);
-  const columnTemplate = `200px repeat(${schedule.totalDays}, 110px) 72px`;
-
-  // Every category in the library gets a row, plus any the course already uses.
-  const scheduled = groupByDrillCategory(schedule, categoryOf);
-  const rowNames = Array.from(
-    new Set([...allDrills.map((d) => d.category), ...scheduled.keys()])
-  ).sort((a, b) => a.localeCompare(b));
-
-  // While dragging, highlight the hovered day in the rows the drills will land in.
-  const draggedIds = !dragPayload
-    ? []
-    : dragPayload.kind === 'tree'
-      ? dragPayload.drillIds
-      : [dragPayload.drillId];
-  const draggedCategories = new Set(draggedIds.map(categoryOf));
+  const columnTemplate = `repeat(${schedule.totalDays}, 200px) 72px`;
+  const scheduled = drillsByDay(schedule);
 
   return (
     <div className={`curriculum-day-grid${disabled ? ' curriculum-day-grid--disabled' : ''}`}>
@@ -336,10 +320,9 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
         </div>
       </div>
 
-      {/* ─── Right: Category x Day grid ─── */}
+      {/* ─── Right: day columns ─── */}
       <div className="curriculum-day-grid__grid-wrapper">
         <div className="curriculum-day-grid__grid" style={{ gridTemplateColumns: columnTemplate }}>
-          <div className="curriculum-day-grid__corner-cell">Category</div>
           {dayNumbers.map((day) => (
             <div key={day} className="curriculum-day-grid__day-header">
               Day {day}
@@ -355,20 +338,15 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
             + Day
           </button>
 
-          {rowNames.map((category) => (
-            <React.Fragment key={category}>
-              <div className="curriculum-day-grid__row-label">{category}</div>
-
-              {dayNumbers.map((day) => {
-                const drillIds = scheduled.get(category)?.[day] ?? [];
-                const isTarget = hoveredDay === day && draggedCategories.has(category);
+          {dayNumbers.map((day) => {
+                const drillIds = scheduled[day] ?? [];
                 return (
                   <div
                     key={day}
                     data-drop-cell="true"
                     data-day={day}
                     className={`curriculum-day-grid__cell${
-                      isTarget ? ' curriculum-day-grid__cell--hover' : ''
+                      hoveredDay === day ? ' curriculum-day-grid__cell--hover' : ''
                     }`}
                   >
                     {drillIds.length === 0 && (
@@ -403,18 +381,6 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
                   </div>
                 );
               })}
-              <div className="curriculum-day-grid__track-end-spacer" />
-            </React.Fragment>
-          ))}
-
-          {rowNames.length === 0 && (
-            <div
-              className="curriculum-day-grid__empty"
-              style={{ gridColumn: `1 / span ${schedule.totalDays + 2}` }}
-            >
-              No drills in your library yet — add drills to start building the curriculum.
-            </div>
-          )}
         </div>
       </div>
 

@@ -3,7 +3,8 @@ import DashboardLayout from '../components/DashboardLayout';
 import { CurriculumDayGrid } from '../components/CurriculumDayGrid';
 import { useCourses } from '../hooks/useCourses';
 import type { Course } from '../hooks/useCourses';
-import { CourseSharePanel } from '../components/CourseSharePanel';
+import { ShareCourseDialog } from '../components/ShareCourseDialog';
+import { useAuth } from '../contexts/AuthContext';
 import type { CourseSchedule, Drill } from '../types';
 import '../styles/pages.css';
 
@@ -12,7 +13,7 @@ import '../styles/pages.css';
  *
  * Dedicated CRUD page for reusable curriculum course templates.
  * Master-detail layout: course list (left, grouped by Level) + the day-based
- * Category x Day grid editor (right), via CurriculumDayGrid.
+ * day-column editor (right), via CurriculumDayGrid.
  *
  * This page no longer reads or writes the old `weeks`/CourseWeek data — a
  * course's day-based `schedule` is the only thing the new editor touches.
@@ -28,6 +29,8 @@ const CourseManagementPage: React.FC = () => {
   const [courseName, setCourseName] = useState<string>('');
   const [level, setLevel] = useState<string>('');
   const [schedule, setSchedule] = useState<CourseSchedule>(DEFAULT_SCHEDULE);
+  const [isSharing, setIsSharing] = useState(false);
+  const { user } = useAuth();
   const [access, setAccess] = useState<Course['access']>('owner');
   const [courseDrills, setCourseDrills] = useState<Record<string, Drill>>({});
   const [isDirty, setIsDirty] = useState(false);
@@ -357,18 +360,35 @@ const CourseManagementPage: React.FC = () => {
                       Unsaved
                     </span>
                   )}
+                  {selectedCourseId && access === 'owner' && (
+                    <button
+                      type="button"
+                      onClick={() => setIsSharing(true)}
+                      className="btn btn-secondary"
+                      style={{ width: 'auto', whiteSpace: 'nowrap' }}
+                    >
+                      Share
+                    </button>
+                  )}
                   <button
                     onClick={handleSave}
                     disabled={isSaving || !courseName.trim() || access === 'view'}
                     className="btn btn-primary"
                     style={{ width: 'auto', whiteSpace: 'nowrap' }}
                   >
-                    {isSaving ? 'Saving...' : selectedCourseId ? 'Update Course' : 'Create Course'}
+                    {isSaving ? 'Saving...' : 'Save'}
                   </button>
                 </div>
               </div>
 
-              {selectedCourseId && access === 'owner' && <CourseSharePanel courseId={selectedCourseId} />}
+              {isSharing && selectedCourseId && (
+                <ShareCourseDialog
+                  courseId={selectedCourseId}
+                  courseName={courses.find((c) => c.id === selectedCourseId)?.name ?? courseName}
+                  ownerName={user?.name ?? 'You'}
+                  onClose={() => setIsSharing(false)}
+                />
+              )}
 
               <CurriculumDayGrid
                 disabled={access === 'view'}

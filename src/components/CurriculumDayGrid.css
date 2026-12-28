@@ -1,6 +1,6 @@
 /* ============================================================================
    CurriculumDayGrid Component Styles
-   Drag-and-drop Category x Day curriculum grid (Pointer Events based —
+   Drag-and-drop day-column curriculum grid (Pointer Events based —
    see the component file header for why there's no DnD library here).
    BEM methodology using design tokens, matching CurriculumWeekEditor.css.
    ============================================================================ */
@@ -160,7 +160,7 @@
 }
 
 /* ============================================================================
-   Category x Day grid (right panel)
+   Day columns (right panel)
    ============================================================================ */
 
 .curriculum-day-grid__grid-wrapper {
@@ -179,7 +179,6 @@
   max-height: 640px;
 }
 
-.curriculum-day-grid__corner-cell,
 .curriculum-day-grid__day-header {
   position: sticky;
   top: 0;
@@ -194,12 +193,6 @@
   text-transform: uppercase;
   color: var(--text-tertiary);
   text-align: center;
-}
-
-.curriculum-day-grid__corner-cell {
-  left: 0;
-  z-index: 3;
-  text-align: left;
 }
 
 .curriculum-day-grid__add-day {
@@ -220,23 +213,8 @@
   cursor: not-allowed;
 }
 
-.curriculum-day-grid__row-label {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  padding: 6px 8px;
-  background: var(--surface-card);
-  border-right: 1px solid var(--border-default);
-  border-bottom: 1px solid var(--border-default);
-  font-size: var(--font-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--text-primary);
-}
-
 .curriculum-day-grid__cell {
-  min-height: 44px;
+  min-height: 160px;
   border-right: 1px solid var(--border-default);
   border-bottom: 1px solid var(--border-default);
   padding: 4px;
@@ -257,11 +235,6 @@
   font-size: 12px;
   text-align: center;
   opacity: 0.6;
-}
-
-.curriculum-day-grid__track-end-spacer {
-  border-bottom: 1px solid var(--border-default);
-  background: var(--surface-card);
 }
 
 .curriculum-day-grid__chip {
@@ -302,13 +275,6 @@
 
 .curriculum-day-grid__chip-remove:hover {
   color: var(--color-danger);
-}
-
-.curriculum-day-grid__empty {
-  padding: var(--space-lg);
-  text-align: center;
-  color: var(--text-tertiary);
-  font-size: var(--font-sm);
 }
 
 /* ============================================================================
