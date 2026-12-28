@@ -3,11 +3,13 @@ import apiClient from '../utils/apiClient';
 import { useCourses } from '../hooks/useCourses';
 import { notifyEnrollmentsChanged } from '../hooks/useStudentEnrollments';
 import { notifyPracticeChanged } from '../hooks/usePracticeHistory';
+import { CourseList, type ListedCourse } from './CourseList';
 import './Practice.css';
 
 interface Courses {
   current: { courseId: string; name: string; dayNumber: number | null; totalDays: number } | null;
-  queue: Array<{ courseId: string; name: string; drills: string[] }>;
+  queue: ListedCourse[];
+  fromBatch: boolean;
   past: Array<{ name: string; start: string }>;
 }
 
@@ -36,7 +38,7 @@ export const StudentCourses: React.FC<{ studentId: string }> = ({ studentId }) =
 
   if (!data?.queue) return error ? <p className="text-small" role="alert">{error}</p> : null;
 
-  const { current, queue, past } = data;
+  const { current, queue, past, fromBatch } = data;
   const ids = queue.map((q) => q.courseId);
 
   const run = async (request: () => Promise<unknown>) => {
@@ -52,22 +54,18 @@ export const StudentCourses: React.FC<{ studentId: string }> = ({ studentId }) =
   const saveQueue = (courseIds: string[]) =>
     run(() => apiClient.put(`/practice/students/${studentId}/queue`, { courseIds }));
 
-  const move = (index: number, by: number) => {
-    const next = [...ids];
-    [next[index], next[index + by]] = [next[index + by], next[index]];
-    void saveQueue(next);
-  };
-
-  const startNext = () => {
-    if (current?.dayNumber && !window.confirm('The current course is not finished. Start the next one now?')) return;
+  const start = (courseId: string) => {
+    const name = courses.find((c) => c.id === courseId)?.name;
+    const warning = current?.dayNumber ? `${current.name} is not finished. ` : '';
+    if (!window.confirm(`${warning}Start ${name} today?`)) return;
     void run(async () => {
-      await apiClient.post(`/practice/students/${studentId}/start-next`, { date: today() });
+      await apiClient.post(`/practice/students/${studentId}/start`, { courseId, date: today() });
       notifyEnrollmentsChanged();
       notifyPracticeChanged();
     });
   };
 
-  const addable = courses.filter((c) => !ids.includes(c.id) && c.id !== current?.courseId && c.schedule);
+  const dayWise = courses.filter((c) => c.schedule && c.id !== current?.courseId);
 
   return (
     <div className="card-base">
@@ -78,37 +76,24 @@ export const StudentCourses: React.FC<{ studentId: string }> = ({ studentId }) =
           : 'No day-wise course running.'}
       </p>
 
-      {queue.map((course, index) => (
-        <details key={course.courseId}>
-          <summary className="practice__row">
-            <span className="practice__name">
-              {index + 1}. {course.name} ({course.drills.length} drills)
-            </span>
-            <button type="button" className="text-action" aria-label={`Move ${course.name} up`} disabled={index === 0} onClick={() => move(index, -1)}>↑</button>
-            <button type="button" className="text-action" aria-label={`Move ${course.name} down`} disabled={index === queue.length - 1} onClick={() => move(index, 1)}>↓</button>
-            <button type="button" className="text-action" onClick={() => void saveQueue(ids.filter((id) => id !== course.courseId))}>Remove</button>
-          </summary>
-          <ol>
-            {course.drills.map((drill) => (
-              <li key={drill} className="text-small">{drill}</li>
-            ))}
-          </ol>
-        </details>
-      ))}
-
       <div className="practice__row">
-        <select className="input" aria-label="Add a course to the queue" value="" onChange={(e) => e.target.value && void saveQueue([...ids, e.target.value])}>
-          <option value="">Add a course to follow…</option>
-          {addable.map((c) => (
+        <select className="input" aria-label="Start a course now" value="" onChange={(e) => e.target.value && start(e.target.value)}>
+          <option value="">Start a course now…</option>
+          {dayWise.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>
-        {queue.length > 0 && (
-          <button type="button" className="btn btn-primary" style={{ width: 'auto' }} onClick={startNext}>
-            Start next course
-          </button>
-        )}
       </div>
+
+      <p className="text-small">
+        {fromBatch ? "Coming up, from the batch plan. Changing it gives this student their own list." : 'Coming up'}
+      </p>
+      <CourseList
+        courses={queue}
+        addable={dayWise.filter((c) => !ids.includes(c.id))}
+        onChange={(courseIds) => void saveQueue(courseIds)}
+        keepLast={fromBatch}
+      />
 
       {past.length > 0 && (
         <p className="text-small">

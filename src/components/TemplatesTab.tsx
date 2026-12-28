@@ -2,6 +2,7 @@ import { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import apiClient from '../utils/apiClient';
 import TemplateFormModal from './TemplateFormModal';
 import BatchInviteLinkModal from './BatchInviteLinkModal';
+import BatchCoursesModal from './BatchCoursesModal';
 import '../styles/pages.css';
 
 /**
@@ -50,6 +51,8 @@ const TemplatesTab = forwardRef<TemplatesTabHandle, TemplatesTabProps>(({ readOn
 
   // Invite link modal state
   const [invitingTemplate, setInvitingTemplate] = useState<TemplateRecord | null>(null);
+
+  const [planningTemplate, setPlanningTemplate] = useState<TemplateRecord | null>(null);
 
   // Delete confirmation state
   const [deletingTemplate, setDeletingTemplate] = useState<TemplateRecord | null>(null);
@@ -231,6 +234,13 @@ const TemplatesTab = forwardRef<TemplatesTabHandle, TemplatesTabProps>(({ readOn
                       <td>
                         <div className="flex gap-2">
                           <button
+                            onClick={() => setPlanningTemplate(template)}
+                            className="table-action-link table-action-link--info"
+                            aria-label={`Courses for ${template.name}`}
+                          >
+                            Courses
+                          </button>
+                          <button
                             onClick={() => setInvitingTemplate(template)}
                             className="table-action-link table-action-link--success"
                             aria-label={`Invite link for ${template.name}`}
@@ -276,6 +286,14 @@ const TemplatesTab = forwardRef<TemplatesTabHandle, TemplatesTabProps>(({ readOn
           key={invitingTemplate.id}
           batch={invitingTemplate}
           onClose={() => setInvitingTemplate(null)}
+        />
+      )}
+
+      {planningTemplate && (
+        <BatchCoursesModal
+          key={planningTemplate.id}
+          batch={planningTemplate}
+          onClose={() => setPlanningTemplate(null)}
         />
       )}
 
