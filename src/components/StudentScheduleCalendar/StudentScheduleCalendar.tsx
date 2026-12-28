@@ -50,7 +50,7 @@ export default function StudentScheduleCalendar({
     probeEnd.setDate(probeEnd.getDate() + AUTO_NAVIGATE_PROBE_DAYS);
 
     apiClient
-      .get<{ sessions?: Array<{ date: string; weekNumber?: number }> }>('/session-calendar', {
+      .get<{ sessions?: Array<{ date: string; weekNumber?: number; dayNumber?: number }> }>('/session-calendar', {
         params: {
           studentId,
           startDate: formatDate(probeStart),
@@ -59,7 +59,7 @@ export default function StudentScheduleCalendar({
       })
       .then((res) => {
         if (userNavigated.current) return;
-        const firstCovered = (res.data.sessions || []).find((s) => (s.weekNumber ?? 0) > 0);
+        const firstCovered = (res.data.sessions || []).find((s) => (s.weekNumber ?? 0) > 0 || s.dayNumber);
         if (!firstCovered) return;
 
         const [y, m] = firstCovered.date.split('-').map(Number);
@@ -90,7 +90,7 @@ export default function StudentScheduleCalendar({
   // student's real coverage — otherwise the whole month lights up regardless of when their
   // training actually begins.
   const entries = useMemo(
-    () => (studentId ? rawEntries.filter((e) => e.weekNumber > 0) : rawEntries),
+    () => (studentId ? rawEntries.filter((e) => e.weekNumber > 0 || e.dayNumber) : rawEntries),
     [rawEntries, studentId]
   );
 

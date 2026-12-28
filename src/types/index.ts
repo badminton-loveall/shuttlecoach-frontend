@@ -847,6 +847,9 @@ export interface CalendarEntry {
   batchId: string;
   batchName: string;
   weekNumber: number;
+  /** Set instead of weekNumber for a day-based curriculum */
+  dayNumber?: number;
+  totalDays?: number;
   focusArea: string;
   drills: string[];
   attendanceRecorded: boolean;

@@ -11,6 +11,7 @@ import { SkillAssessmentForm } from '../components/SkillAssessmentForm';
 import { StudentFeeTab } from '../components/StudentFeeTab';
 import { SkillProgressionTracker } from '../components/SkillProgressionTracker';
 import { EditStudentModal } from '../components/EditStudentModal';
+import { StudentPractice } from '../components/StudentPractice';
 import { EnrollmentSection } from '../components/EnrollmentSection';
 import { ArchiveConfirmDialog } from '../components/ArchiveConfirmDialog';
 import { ResetPasswordModal } from '../components/ResetPasswordModal';
@@ -538,6 +539,8 @@ const ProgressTabContent: React.FC<{ student: Student }> = ({ student }) => {
           No assessments recorded yet for {student.fullName}.
         </p>
       )}
+
+      {isCoach && <StudentPractice studentId={student.id} />}
 
       {/* Card 2: Strengths / weaknesses / coach feedback (merged from the former Training tab) */}
       <div className="card-base">

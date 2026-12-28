@@ -36,8 +36,7 @@ export const TodayDrills: React.FC<{ studentId: string }> = ({ studentId }) => {
   return (
     <div className="card">
       <h2 className="form-label">
-        {day.courseName}
-        {day.dayNumber ? ` — Day ${day.dayNumber} of ${day.totalDays}` : ' — completed'}
+        {day.dayNumber ? `Today's practice — Day ${day.dayNumber} of ${day.totalDays}` : 'All practice days completed'}
       </h2>
       <ul>
         {day.drills.map((drill, i) => (

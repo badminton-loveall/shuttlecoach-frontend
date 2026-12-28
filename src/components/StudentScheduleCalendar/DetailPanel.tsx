@@ -66,6 +66,7 @@ export default function DetailPanel({ entries, date, onClose }: DetailPanelProps
             <div className="student-drill-drawer__focus-group" key={index}>
               <h3 className="student-drill-drawer__focus-label">
                 {formatTimeRange(entry.startTime, entry.endTime)}
+                {entry.dayNumber ? ` · Day ${entry.dayNumber} of ${entry.totalDays}` : ''}
                 {entry.focusArea ? ` · ${entry.focusArea}` : ''}
               </h3>
               {entry.drills.length > 0 ? (

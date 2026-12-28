@@ -154,6 +154,8 @@ export interface TemplateSession {
   weekNumber?: number;
   focusArea?: string;
   drills?: string[];
+  dayNumber?: number;
+  totalDays?: number;
 }
 
 /** API response shape for GET /api/session-calendar (includes curriculum drill data) */
@@ -203,6 +205,8 @@ function templateSessionToCalendarEntry(session: TemplateSession): CalendarEntry
     batchId: session.batchId || '',
     batchName: session.batchName || 'Template Session',
     weekNumber: session.weekNumber || 0,
+    dayNumber: session.dayNumber,
+    totalDays: session.totalDays,
     focusArea: session.focusArea || '',
     drills: extractCurriculumDrills(session),
     attendanceRecorded: false,
@@ -241,7 +245,8 @@ export function useSessionCalendar(filters?: SessionCalendarFilters) {
     const cacheKey = `sc_session_calendar_${filters.startDate}_${filters.endDate}_${filters.batchId || ''}_${filters.studentId || ''}`;
 
     // Try cache first (unless bypassing)
-    if (!bypassCache) {
+    // A student's schedule moves with attendance and enrollment, so never cache it.
+    if (!bypassCache && !filters.studentId) {
       try {
         const raw = sessionStorage.getItem(cacheKey);
         if (raw) {
@@ -289,7 +294,7 @@ export function useSessionCalendar(filters?: SessionCalendarFilters) {
       setEntries(merged);
 
       // Cache the merged result (only if non-empty — avoids caching empty results from missing templates)
-      if (merged.length > 0) {
+      if (merged.length > 0 && !filters.studentId && !merged.some((e) => e.dayNumber)) {
         try {
           sessionStorage.setItem(cacheKey, JSON.stringify({
             data: merged,
@@ -307,7 +312,7 @@ export function useSessionCalendar(filters?: SessionCalendarFilters) {
     } finally {
       setLoading(false);
     }
-  }, [filters?.startDate, filters?.endDate, filters?.batchId]);
+  }, [filters?.startDate, filters?.endDate, filters?.batchId, filters?.studentId]);
 
   useEffect(() => {
     void fetchCalendar();

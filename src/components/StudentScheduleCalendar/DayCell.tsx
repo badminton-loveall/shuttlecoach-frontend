@@ -80,6 +80,9 @@ const DayCell: React.FC<DayCellProps> = ({
               {entry.weekNumber > 0 && (
                 <div className="day-cell__tooltip-week">Week {entry.weekNumber} · {entry.batchName}</div>
               )}
+              {entry.dayNumber && (
+                <div className="day-cell__tooltip-week">Day {entry.dayNumber} of {entry.totalDays} · {entry.batchName}</div>
+              )}
               {entry.focusArea && <div className="day-cell__tooltip-focus">📌 {entry.focusArea}</div>}
               {entry.drills && entry.drills.length > 0 && (
                 <div className="day-cell__tooltip-drills">

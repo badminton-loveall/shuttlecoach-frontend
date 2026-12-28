@@ -1,0 +1,51 @@
+.practice__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 4px 0;
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+}
+
+.practice__name {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Override the global `select { width: 100% }` rule. */
+.practice__row select {
+  width: auto;
+  flex-shrink: 0;
+}
+
+.practice__title {
+  font-size: var(--font-base, 16px);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  margin: 0 0 var(--space-sm);
+}
+
+.practice__multiples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-md);
+}
+
+.practice__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-sm);
+}
+
+.practice__table th,
+.practice__table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-default);
+  color: var(--text-primary);
+}
+
+.practice__table th {
+  color: var(--text-tertiary);
+  font-weight: var(--weight-semibold);
+}

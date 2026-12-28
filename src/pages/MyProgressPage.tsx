@@ -7,6 +7,8 @@ import { useAssessments } from '../hooks/useAssessments';
 import { useStudentDrillRecords } from '../hooks/useStudentDrillRecords';
 import { formatDate } from '../utils/formatters';
 import { resolveAttributionName } from '../utils/displayName';
+import { usePracticeHistory } from '../hooks/usePracticeHistory';
+import { GrowthCharts } from '../components/GrowthCharts';
 
 /**
  * MyProgressPage
@@ -53,6 +55,9 @@ export const MyProgressPage: React.FC = () => {
     });
   }, [drillRecords]);
 
+  const { entries: practice, loading: practiceLoading, error: practiceError } =
+    usePracticeHistory(studentId ?? undefined);
+
   if (!user) {
     return (
       <DashboardLayout>
@@ -95,6 +100,13 @@ export const MyProgressPage: React.FC = () => {
               </p>
             </div>
           </div>
+
+          {/* Growth from day-by-day practice; skills and drills only, no course names */}
+          {practiceError ? (
+            <p className="text-sm" role="alert">{practiceError}</p>
+          ) : (
+            !practiceLoading && <GrowthCharts entries={practice} />
+          )}
 
           {/* Latest Skill Assessment */}
           <div className="shadow-md" style={{ borderRadius: 'var(--radius-md)', padding: 'var(--space-lg)', backgroundColor: 'var(--surface-card)' }}>
@@ -211,7 +223,6 @@ export const MyProgressPage: React.FC = () => {
                         <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
                           {record.drillCategory}
                           {record.weekNumber ? ` · Week ${record.weekNumber}` : ''}
-                          {record.curriculumName ? ` · ${record.curriculumName}` : ''}
                         </p>
                       </div>
                       <span className={`text-xs font-semibold ${drillStatusBadgeClasses(record.status)}`} style={{ padding: 'var(--space-xs) var(--space-sm)', borderRadius: 'var(--radius-pill)' }}>

@@ -11,6 +11,7 @@ import React, { useState } from 'react';
 import { useBatchStudentsDrills } from '../hooks/useBatchStudentsDrills';
 import { StudentDrillAccordion } from './StudentDrillAccordion';
 import { CurriculumDayControl } from './CurriculumDayControl';
+import { PracticeRating } from './PracticeRating';
 import './BatchStudentList.css';
 
 export interface BatchStudentListProps {
@@ -78,12 +79,16 @@ export const BatchStudentList: React.FC<BatchStudentListProps> = ({
     >
       <CurriculumDayControl batchId={batchId} date={date} students={students} onChanged={() => void refetch()} />
       {students.map((student) => (
-        <StudentDrillAccordion
-          key={student.studentId}
-          student={student}
-          isExpanded={expandedStudentId === student.studentId}
-          onToggle={() => handleToggle(student.studentId)}
-        />
+        <React.Fragment key={student.studentId}>
+          <StudentDrillAccordion
+            student={student}
+            isExpanded={expandedStudentId === student.studentId}
+            onToggle={() => handleToggle(student.studentId)}
+          />
+          {expandedStudentId === student.studentId && student.totalDays && (
+            <PracticeRating studentId={student.studentId} date={date} />
+          )}
+        </React.Fragment>
       ))}
     </div>
   );
