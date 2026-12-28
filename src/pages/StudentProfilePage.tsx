@@ -394,7 +394,7 @@ export const StudentProfilePage: React.FC = () => {
               {TABS.find((tab) => tab.id === validTab)?.label}
             </h2>
             {validTab === 'profile' && <ProfileTabContent student={student} />}
-            {validTab === 'schedule' && <ScheduleTabContent student={student} />}
+            {validTab === 'schedule' && <ScheduleTabContent key={activeEnrollment?.id} student={student} />}
             {validTab === 'progress' && <ProgressTabContent student={student} />}
             {validTab === 'fees' && <FeesTabContent student={student} />}
             {validTab === 'attendance' && <AttendanceTabContent student={student} />}

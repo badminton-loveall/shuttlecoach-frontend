@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import type { Student } from '../types';
 import { EnrollStudentModal, type EnrollStudentFormData } from './EnrollStudentModal';
-import { useStudentEnrollments } from '../hooks/useStudentEnrollments';
+import { useStudentEnrollments, notifyEnrollmentsChanged } from '../hooks/useStudentEnrollments';
 import { useCoaches } from '../hooks/useCoaches';
 import { getChangedFields } from '../utils/studentProfileUtils';
 import apiClient from '../utils/apiClient';
@@ -107,6 +107,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
         startDate: data.startDate,
         monthlyFee: data.monthlyFee ?? null,
       });
+      notifyEnrollmentsChanged();
     }
 
     onSuccess();

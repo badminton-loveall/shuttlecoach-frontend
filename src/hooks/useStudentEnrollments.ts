@@ -8,6 +8,14 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import type { StudentEnrollment } from '../types';
 import apiClient from '../utils/apiClient';
 
+// Several components hold their own copy of a student's enrollments; this tells
+// all of them to reload after one of them saves a change.
+const CHANGED_EVENT = 'student-enrollments-changed';
+
+export function notifyEnrollmentsChanged(): void {
+  window.dispatchEvent(new Event(CHANGED_EVENT));
+}
+
 export interface CreateEnrollmentData {
   batchTimeTemplateId?: string | null;
   curriculumId?: string | null;
@@ -52,16 +60,19 @@ export function useStudentEnrollments(studentId: string | undefined): UseStudent
 
   useEffect(() => {
     void fetchEnrollments();
+    const reload = () => void fetchEnrollments();
+    window.addEventListener(CHANGED_EVENT, reload);
+    return () => window.removeEventListener(CHANGED_EVENT, reload);
   }, [fetchEnrollments]);
 
   const createEnrollment = useCallback(
     async (data: CreateEnrollmentData): Promise<StudentEnrollment> => {
       if (!studentId) throw new Error('studentId is required');
       const response = await apiClient.post<StudentEnrollment>(`/students/${studentId}/enrollments`, data);
-      await fetchEnrollments();
+      notifyEnrollmentsChanged();
       return response.data;
     },
-    [studentId, fetchEnrollments]
+    [studentId]
   );
 
   const activeEnrollment = useMemo(
