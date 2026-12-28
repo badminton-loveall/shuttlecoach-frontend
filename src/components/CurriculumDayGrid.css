@@ -115,6 +115,13 @@
   background: var(--surface-hover);
 }
 
+/* The global `input { width: 100% }` rule would otherwise stretch the
+   checkbox across the row and squeeze the drill name to nothing. */
+.curriculum-day-grid__tree-drill input[type='checkbox'] {
+  width: auto;
+  flex-shrink: 0;
+}
+
 .curriculum-day-grid__drag-handle {
   cursor: grab;
   color: var(--text-tertiary);
