@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import apiClient from '../utils/apiClient';
-import logoImg from '../assets/logo.png';
+import { Logo } from '../marketing/components/brand/Logo';
 import './AdminLayout.css';
 
 /**
@@ -28,6 +28,17 @@ const NAV_ITEMS: AdminNavItem[] = [
         <rect x="14" y="3" width="7" height="7" />
         <rect x="3" y="14" width="7" height="7" />
         <rect x="14" y="14" width="7" height="7" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Leads',
+    path: '/admin/leads',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 4h16v12H5.17L4 17.17z" />
+        <line x1="8" y1="9" x2="16" y2="9" />
+        <line x1="8" y1="12" x2="13" y2="12" />
       </svg>
     ),
   },
@@ -144,7 +155,7 @@ export const AdminLayout: React.FC = () => {
       >
         {/* Brand */}
         <div className="admin-layout__brand">
-          <img src={logoImg} alt="LoveAll logo" className="admin-layout__brand-logo" />
+          <Logo size="sm" variant={isSidebarCollapsed ? 'icon' : 'horizontal'} className="admin-layout__brand-logo marketing-scope" />
 
           {/* Collapse toggle — desktop only, hidden on mobile via CSS */}
           <button
