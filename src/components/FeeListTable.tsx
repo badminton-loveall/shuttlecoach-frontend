@@ -38,9 +38,9 @@ export const FeeListTable: React.FC<FeeListTableProps> = ({ fees, students, onMa
     });
   }, [fees]);
 
-  // Get student name by ID
-  const getStudentName = (studentId: string): string => {
-    return studentMap[studentId]?.fullName || 'Unknown Student';
+  // Get student name — falls back to the name on the fee itself for archived students
+  const getStudentName = (fee: FeeRecord): string => {
+    return studentMap[fee.studentId]?.fullName || fee.studentName || 'Unknown Student';
   };
 
   // Get badge color classes based on status
@@ -95,7 +95,7 @@ export const FeeListTable: React.FC<FeeListTableProps> = ({ fees, students, onMa
           <tbody>
             {sortedFees.map((fee) => (
               <tr key={fee.id}>
-                <td className="text-bold">{getStudentName(fee.studentId)}</td>
+                <td className="text-bold">{getStudentName(fee)}</td>
                 <td className="text-muted">{fee.monthYear}</td>
                 <td className="text-bold">{formatCurrency(fee.amount)}</td>
                 <td className="text-muted">{formatDate(fee.dueDate)}</td>

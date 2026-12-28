@@ -106,8 +106,8 @@ export const FeesPage: React.FC = () => {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter((fee) => {
         const student = students.find((s) => s.id === fee.studentId);
-        const studentName = student?.fullName.toLowerCase() || '';
-        const studentId = student?.id.toLowerCase() || '';
+        const studentName = (student?.fullName || fee.studentName || '').toLowerCase();
+        const studentId = fee.studentId.toLowerCase();
         const monthYear = fee.monthYear.toLowerCase();
         return studentName.includes(query) || studentId.includes(query) || monthYear.includes(query);
       });
