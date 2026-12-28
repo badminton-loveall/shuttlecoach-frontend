@@ -289,6 +289,8 @@ export interface Drill {
   isAssignable?: boolean;
   /** Demonstration clip URL, set on source drills only (see drills.video_url). */
   videoUrl?: string | null;
+  /** Owning center; absent or null for global catalog drills. */
+  centerId?: string | null;
 }
 
 /**
