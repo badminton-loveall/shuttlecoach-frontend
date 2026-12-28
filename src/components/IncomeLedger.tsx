@@ -98,11 +98,12 @@ export const IncomeLedger: React.FC<IncomeLedgerProps> = ({
   };
 
   /**
-   * Get student name from student array
+   * Get student name from student array, falling back to the name on the fee itself
+   * (archived students are not in the array)
    */
-  const getStudentName = (studentId: string): string => {
-    const student = students.find((s) => s.id === studentId);
-    return student?.fullName || 'Unknown Student';
+  const getStudentName = (fee: FeeRecord): string => {
+    const student = students.find((s) => s.id === fee.studentId);
+    return student?.fullName || fee.studentName || 'Unknown Student';
   };
 
   /**
@@ -183,7 +184,7 @@ export const IncomeLedger: React.FC<IncomeLedgerProps> = ({
                 className="hover:bg-[var(--surface-hover)] transition-colors"
               >
                 <td className="px-4 py-3 text-[var(--text-primary)] font-medium">
-                  {getStudentName(fee.studentId)}
+                  {getStudentName(fee)}
                 </td>
                 <td className="px-4 py-3 text-right text-[var(--text-primary)] font-semibold">
                   {formatCurrency(fee.amount)}
@@ -212,7 +213,7 @@ export const IncomeLedger: React.FC<IncomeLedgerProps> = ({
           >
             <div className="flex justify-between items-start mb-3">
               <h4 className="text-base font-semibold text-[var(--text-primary)]">
-                {getStudentName(fee.studentId)}
+                {getStudentName(fee)}
               </h4>
               <span className="text-base font-semibold text-green-600 dark:text-green-500">
                 {formatCurrency(fee.amount)}

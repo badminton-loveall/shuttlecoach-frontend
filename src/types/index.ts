@@ -258,6 +258,7 @@ export type PaymentMethod = 'CASH' | 'UPI' | 'BANK_TRANSFER';
 export interface FeeRecord {
   id: string;
   studentId: string;
+  studentName?: string; // from GET /fees — still set for archived students, who are not in the students list
   amount: number;
   monthYear: string; // "2026-01"
   dueDate: Date;

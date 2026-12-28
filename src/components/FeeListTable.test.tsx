@@ -135,6 +135,17 @@ describe('FeeListTable', () => {
     expect(screen.getByText(/Paid on/i)).toBeInTheDocument();
   });
 
+  it('uses the name on the fee for students missing from the list (archived)', () => {
+    const archivedFees: FeeRecord[] = [
+      { ...mockFees[0], id: 'fee-archived', studentId: 'student-archived', studentName: 'Midhun' },
+      { ...mockFees[0], id: 'fee-unknown', studentId: 'student-gone' },
+    ];
+    render(<FeeListTable fees={archivedFees} students={mockStudents} />);
+
+    expect(screen.getByText('Midhun')).toBeInTheDocument();
+    expect(screen.getByText('Unknown Student')).toBeInTheDocument();
+  });
+
   it('displays empty state when no fees', () => {
     render(<FeeListTable fees={[]} students={mockStudents} />);
 
