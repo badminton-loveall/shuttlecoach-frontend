@@ -49,6 +49,8 @@ import AdminSubscriptionCatalogPage from './pages/admin/AdminSubscriptionCatalog
 import AdminAccountingPage from './pages/admin/AdminAccountingPage';
 import AdminPayoutsPage from './pages/admin/AdminPayoutsPage';
 import AdminLeadsPage from './pages/admin/AdminLeadsPage';
+import MultiCenterCoachesPage from './pages/admin/MultiCenterCoachesPage';
+import MyCentersPage from './pages/MyCentersPage';
 import { Layout as MarketingLayout } from './marketing/components/layout/Layout';
 import { HomePage } from './marketing/pages/Home';
 import { FeaturesPage } from './marketing/pages/Features';
@@ -235,6 +237,16 @@ function App() {
             }
           />
 
+          {/* Head coach: summary across all their centers */}
+          <Route
+            path="/my-centers"
+            element={
+              <ProtectedRoute allowedRoles={['HEAD_COACH']}>
+                <MyCentersPage />
+              </ProtectedRoute>
+            }
+          />
+
           {/* Settings (Head Coach only - center admin) */}
           <Route
             path="/master-data"
@@ -341,6 +353,7 @@ function App() {
             <Route path="accounting" element={<AdminAccountingPage />} />
             <Route path="payouts" element={<AdminPayoutsPage />} />
             <Route path="leads" element={<AdminLeadsPage />} />
+            <Route path="multi-center-coaches" element={<MultiCenterCoachesPage />} />
           </Route>
 
           {/* Password Management - Public Routes */}

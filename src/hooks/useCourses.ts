@@ -32,6 +32,11 @@ export interface Course {
   centerId?: string | null;
   level: string | null;
   schedule: CourseSchedule;
+  /** The caller's rights on this course */
+  access?: 'owner' | 'edit' | 'view';
+  ownerName?: string;
+  /** Details of referenced drills (single-course fetch), wherever they live */
+  drills?: Record<string, Drill>;
   createdAt: string;
   updatedAt: string;
 }

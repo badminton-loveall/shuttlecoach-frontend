@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { TodayDrills } from '../components/TodayDrills';
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { SkillRadarChart } from '../components/SkillRadarChart';
@@ -230,6 +231,8 @@ export const StudentDashboard: React.FC = () => {
               variant="student"
             />
           </div>
+
+          <TodayDrills studentId={student.id} />
 
           {/* Personal Stat Cards — reuses the coach dashboard's StatCard for identical sizing */}
           <div className="card-grid">

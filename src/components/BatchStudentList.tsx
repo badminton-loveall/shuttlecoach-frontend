@@ -10,6 +10,7 @@
 import React, { useState } from 'react';
 import { useBatchStudentsDrills } from '../hooks/useBatchStudentsDrills';
 import { StudentDrillAccordion } from './StudentDrillAccordion';
+import { CurriculumDayControl } from './CurriculumDayControl';
 import './BatchStudentList.css';
 
 export interface BatchStudentListProps {
@@ -75,6 +76,7 @@ export const BatchStudentList: React.FC<BatchStudentListProps> = ({
       className="batch-student-list"
       style={{ '--batch-accent-color': batchColor } as React.CSSProperties}
     >
+      <CurriculumDayControl batchId={batchId} date={date} students={students} onChanged={() => void refetch()} />
       {students.map((student) => (
         <StudentDrillAccordion
           key={student.studentId}

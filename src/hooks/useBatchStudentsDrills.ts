@@ -14,6 +14,10 @@ export interface BatchStudentDrill {
   fullName: string;
   skillLevel: SkillLevel;
   drills: Array<{ name: string; focusArea: string }>;
+  /** Set only for students on a day-based course */
+  dayNumber?: number | null;
+  totalDays?: number;
+  isOverride?: boolean;
 }
 
 interface UseBatchStudentsDrillsParams {

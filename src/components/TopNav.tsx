@@ -90,7 +90,7 @@ const STUDENT_NAV: NavEntry[] = [
 // --- Component ---
 
 export const TopNav: React.FC = () => {
-  const { user, activeRole, canAccessFees, logout } = useAuth();
+  const { user, activeRole, canAccessFees, logout, memberships } = useAuth();
   // Use activeRole for center-aware navigation visibility (Requirements: 3.2)
   const role = activeRole;
   // Center-level Accounting Section subscription — gates the entire Finance
@@ -152,7 +152,13 @@ export const TopNav: React.FC = () => {
     }
 
     // Coach roles — simplified nav
-    return COACH_NAV.map((entry) => {
+    // Head coaches running more than one center get the cross-center summary.
+    const coachNav: NavEntry[] =
+      role === 'HEAD_COACH' && (memberships?.filter((m) => m.role === 'HEAD_COACH').length ?? 0) > 1
+        ? [COACH_NAV[0], { label: 'My Centers', path: '/my-centers' }, ...COACH_NAV.slice(1)]
+        : COACH_NAV;
+
+    return coachNav.map((entry) => {
       if (isDropdown(entry) && entry.label === 'Users') {
         // Hide Coaches sub-item for ASSISTANT_COACH
         const items = role === 'HEAD_COACH'

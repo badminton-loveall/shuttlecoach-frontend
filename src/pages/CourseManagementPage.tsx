@@ -3,7 +3,8 @@ import DashboardLayout from '../components/DashboardLayout';
 import { CurriculumDayGrid } from '../components/CurriculumDayGrid';
 import { useCourses } from '../hooks/useCourses';
 import type { Course } from '../hooks/useCourses';
-import type { CourseSchedule } from '../types';
+import { CourseSharePanel } from '../components/CourseSharePanel';
+import type { CourseSchedule, Drill } from '../types';
 import '../styles/pages.css';
 
 /**
@@ -27,6 +28,8 @@ const CourseManagementPage: React.FC = () => {
   const [courseName, setCourseName] = useState<string>('');
   const [level, setLevel] = useState<string>('');
   const [schedule, setSchedule] = useState<CourseSchedule>(DEFAULT_SCHEDULE);
+  const [access, setAccess] = useState<Course['access']>('owner');
+  const [courseDrills, setCourseDrills] = useState<Record<string, Drill>>({});
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [nameError, setNameError] = useState<string>('');
@@ -50,6 +53,8 @@ const CourseManagementPage: React.FC = () => {
     setCourseName('');
     setLevel('');
     setSchedule(DEFAULT_SCHEDULE);
+    setAccess('owner');
+    setCourseDrills({});
     setIsDirty(false);
     setNameError('');
     setApiError('');
@@ -67,6 +72,8 @@ const CourseManagementPage: React.FC = () => {
       setCourseName(course.name);
       setLevel(course.level ?? '');
       setSchedule(course.schedule ?? DEFAULT_SCHEDULE);
+      setAccess(course.access ?? 'owner');
+      setCourseDrills(course.drills ?? {});
       setIsDirty(false);
       setNameError('');
       setApiError('');
@@ -279,19 +286,26 @@ const CourseManagementPage: React.FC = () => {
                           tabIndex={0}
                         >
                           <div className="course-list-card__main">
-                            <span className="course-list-card__name">{course.name}</span>
+                            <span className="course-list-card__name">
+                              {course.name}
+                              {course.access && course.access !== 'owner' && (
+                                <span className="text-small"> · {course.ownerName} ({course.access === 'edit' ? 'can edit' : 'view only'})</span>
+                              )}
+                            </span>
                             <span className="badge badge-secondary course-list-card__weeks">
                               {course.schedule?.categories.length ?? 0} cat
                             </span>
                           </div>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); void handleDelete(course.id); }}
-                            className="course-list-card__delete"
-                            aria-label={`Delete ${course.name}`}
-                            title="Delete course"
-                          >
-                            ✕
-                          </button>
+                          {(course.access ?? 'owner') === 'owner' && (
+                            <button
+                              onClick={(e) => { e.stopPropagation(); void handleDelete(course.id); }}
+                              className="course-list-card__delete"
+                              aria-label={`Delete ${course.name}`}
+                              title="Delete course"
+                            >
+                              ✕
+                            </button>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -345,7 +359,7 @@ const CourseManagementPage: React.FC = () => {
                   )}
                   <button
                     onClick={handleSave}
-                    disabled={isSaving || !courseName.trim()}
+                    disabled={isSaving || !courseName.trim() || access === 'view'}
                     className="btn btn-primary"
                     style={{ width: 'auto', whiteSpace: 'nowrap' }}
                   >
@@ -354,7 +368,11 @@ const CourseManagementPage: React.FC = () => {
                 </div>
               </div>
 
+              {selectedCourseId && access === 'owner' && <CourseSharePanel courseId={selectedCourseId} />}
+
               <CurriculumDayGrid
+                disabled={access === 'view'}
+                courseDrills={courseDrills}
                 schedule={schedule}
                 onScheduleChange={(next) => { setSchedule(next); setIsDirty(true); }}
               />

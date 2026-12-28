@@ -20,6 +20,8 @@ export interface UseDrillsOptions {
    *  its pack (if any) is currently enabled for this center. Used only by
    *  assignment pickers — does not filter which drills are returned. */
   annotatePackStatus?: boolean;
+  /** 'mine' also lists drills of other centers the coach heads. */
+  scope?: 'mine';
 }
 
 export interface UseDrillsReturn {
@@ -47,6 +49,7 @@ export function useDrills(options?: UseDrillsOptions): UseDrillsReturn {
       if (options?.category) params.category = options.category;
       if (options?.search) params.search = options.search;
       if (options?.annotatePackStatus) params.annotatePackStatus = 'true';
+      if (options?.scope) params.scope = options.scope;
 
       const response = await apiClient.get('/drills', { params });
       setDrills(response.data.drills);
@@ -55,7 +58,7 @@ export function useDrills(options?: UseDrillsOptions): UseDrillsReturn {
     } finally {
       setLoading(false);
     }
-  }, [options?.category, options?.search, options?.annotatePackStatus]);
+  }, [options?.category, options?.search, options?.annotatePackStatus, options?.scope]);
 
   useEffect(() => {
     void fetchDrills();

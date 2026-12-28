@@ -48,6 +48,8 @@ interface CurriculumDayGridProps {
   schedule: CourseSchedule;
   onScheduleChange: (next: CourseSchedule) => void;
   disabled?: boolean;
+  /** Drills already in the course that may belong to another center */
+  courseDrills?: Record<string, Drill>;
   /** Upper bound on totalDays — kept in sync with the backend's own cap. */
   maxDays?: number;
 }
@@ -59,9 +61,10 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
   schedule,
   onScheduleChange,
   disabled = false,
+  courseDrills,
   maxDays = DEFAULT_MAX_DAYS,
 }) => {
-  const { drills: allDrills, refetch: refetchDrills } = useDrills({ annotatePackStatus: true });
+  const { drills: allDrills, refetch: refetchDrills } = useDrills({ annotatePackStatus: true, scope: 'mine' });
 
   const [treeSearch, setTreeSearch] = useState('');
   const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
@@ -80,8 +83,8 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
   const isDraggingRef = useRef(false);
 
   const drillById = useCallback(
-    (id: string): Drill | undefined => allDrills.find((d) => d.id === id),
-    [allDrills]
+    (id: string): Drill | undefined => allDrills.find((d) => d.id === id) ?? courseDrills?.[id],
+    [allDrills, courseDrills]
   );
 
   // ─── Drill tree grouping ───────────────────────────────────────────────────
@@ -120,6 +123,8 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
 
   const startRename = (drill: Drill) => {
     if (disabled || !drill.centerId) return; // global/catalog drills aren't editable here
+    const activeCenterId = localStorage.getItem('active_center_id');
+    if (activeCenterId && drill.centerId !== activeCenterId) return; // switch center to rename it
     setRenamingDrillId(drill.id);
     setRenameValue(drill.name);
   };
