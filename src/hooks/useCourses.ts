@@ -12,7 +12,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Drill } from '../types';
+import type { Drill, CourseSchedule } from '../types';
 import apiClient from '../utils/apiClient';
 
 // ─── Interfaces ─────────────────────────────────────────────────────────────────
@@ -30,6 +30,8 @@ export interface Course {
   coachId: string;
   weeks: CourseWeek[];
   centerId?: string | null;
+  level: string | null;
+  schedule: CourseSchedule;
   createdAt: string;
   updatedAt: string;
 }
@@ -37,11 +39,15 @@ export interface Course {
 export interface CreateCourseData {
   name: string;
   weeks: CourseWeek[];
+  level?: string | null;
+  schedule?: CourseSchedule;
 }
 
 export interface UpdateCourseData {
   name?: string;
   weeks?: CourseWeek[];
+  level?: string | null;
+  schedule?: CourseSchedule;
 }
 
 export interface AttachCourseData {

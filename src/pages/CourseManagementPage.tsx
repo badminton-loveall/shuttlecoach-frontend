@@ -1,34 +1,32 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import DashboardLayout from '../components/DashboardLayout';
-import { CurriculumWeekEditor } from '../components/CurriculumWeekEditor';
+import { CurriculumDayGrid } from '../components/CurriculumDayGrid';
 import { useCourses } from '../hooks/useCourses';
-import type { CourseWeek, Course } from '../hooks/useCourses';
-import type { Drill } from '../types';
+import type { Course } from '../hooks/useCourses';
+import type { CourseSchedule } from '../types';
 import '../styles/pages.css';
 
 /**
  * CourseManagementPage
  *
  * Dedicated CRUD page for reusable curriculum course templates.
- * Master-detail layout: course list (left) + week editor (right), using the same
- * click-based drill transfer editor as the student's individual curriculum page.
+ * Master-detail layout: course list (left, grouped by Level) + the day-based
+ * Category/Track x Day grid editor (right), via CurriculumDayGrid.
+ *
+ * This page no longer reads or writes the old `weeks`/CourseWeek data — a
+ * course's day-based `schedule` is the only thing the new editor touches.
+ * Existing `weeks` data on older courses is left untouched in the database
+ * (readable, just unused here) rather than migrated or deleted.
  */
 
-const MAX_WEEKS = 52;
-
-const createEmptyWeek = (weekNumber: number): CourseWeek => ({
-  weekNumber,
-  focusArea: '',
-  objective: '',
-  drills: [],
-});
+const DEFAULT_SCHEDULE: CourseSchedule = { totalDays: 9, categories: [] };
 
 const CourseManagementPage: React.FC = () => {
   // ─── State ─────────────────────────────────────────────────────────────────
   const [selectedCourseId, setSelectedCourseId] = useState<string>('');
   const [courseName, setCourseName] = useState<string>('');
-  const [weeks, setWeeks] = useState<CourseWeek[]>([createEmptyWeek(1)]);
-  const [activeWeek, setActiveWeek] = useState<number>(1);
+  const [level, setLevel] = useState<string>('');
+  const [schedule, setSchedule] = useState<CourseSchedule>(DEFAULT_SCHEDULE);
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [nameError, setNameError] = useState<string>('');
@@ -50,8 +48,8 @@ const CourseManagementPage: React.FC = () => {
   const resetEditor = useCallback(() => {
     setSelectedCourseId('');
     setCourseName('');
-    setWeeks([createEmptyWeek(1)]);
-    setActiveWeek(1);
+    setLevel('');
+    setSchedule(DEFAULT_SCHEDULE);
     setIsDirty(false);
     setNameError('');
     setApiError('');
@@ -67,8 +65,8 @@ const CourseManagementPage: React.FC = () => {
       const course = await getCourseById(courseId);
       setSelectedCourseId(course.id);
       setCourseName(course.name);
-      setWeeks(course.weeks.length > 0 ? course.weeks : [createEmptyWeek(1)]);
-      setActiveWeek(1);
+      setLevel(course.level ?? '');
+      setSchedule(course.schedule ?? DEFAULT_SCHEDULE);
       setIsDirty(false);
       setNameError('');
       setApiError('');
@@ -99,55 +97,28 @@ const CourseManagementPage: React.FC = () => {
     resetEditor();
   };
 
-  // ─── Week Management ───────────────────────────────────────────────────────
+  // ─── Level grouping + suggestions ──────────────────────────────────────────
 
-  const handleAddWeek = () => {
-    if (weeks.length >= MAX_WEEKS) return;
-    const newWeek = createEmptyWeek(weeks.length + 1);
-    setWeeks((prev) => [...prev, newWeek]);
-    setActiveWeek(newWeek.weekNumber);
-    setIsDirty(true);
-  };
+  const groupedCourses = useMemo(() => {
+    const groups = new Map<string, Course[]>();
+    courses.forEach((c) => {
+      const key = c.level?.trim() || 'Unspecified';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(c);
+    });
+    const keys = Array.from(groups.keys()).sort((a, b) => {
+      if (a === 'Unspecified') return 1;
+      if (b === 'Unspecified') return -1;
+      return a.localeCompare(b);
+    });
+    return keys.map((groupLevel) => ({ level: groupLevel, courses: groups.get(groupLevel)! }));
+  }, [courses]);
 
-  const handleRemoveWeek = (weekNumber: number) => {
-    if (weeks.length <= 1) return;
-    if (!window.confirm(`Remove Week ${weekNumber}? The remaining weeks will be re-numbered.`)) return;
-
-    const filtered = weeks.filter((w) => w.weekNumber !== weekNumber);
-    // Re-number sequentially
-    const renumbered = filtered.map((w, i) => ({ ...w, weekNumber: i + 1 }));
-    setWeeks(renumbered);
-
-    // Adjust active week if necessary
-    if (activeWeek === weekNumber) {
-      setActiveWeek(renumbered.length > 0 ? renumbered[0].weekNumber : 1);
-    } else if (activeWeek > renumbered.length) {
-      setActiveWeek(renumbered.length);
-    }
-    setIsDirty(true);
-  };
-
-  const handleWeekFieldChange = (weekNumber: number, field: 'focusArea' | 'objective', value: string) => {
-    setWeeks((prev) => prev.map((w) => w.weekNumber === weekNumber ? { ...w, [field]: value } : w));
-    setIsDirty(true);
-  };
-
-  const handleAddDrill = (weekNumber: number, drill: Drill) => {
-    setWeeks((prev) => prev.map((w) => {
-      if (w.weekNumber === weekNumber && !w.drills.some((d) => d.id === drill.id)) {
-        return { ...w, drills: [...w.drills, drill] };
-      }
-      return w;
-    }));
-    setIsDirty(true);
-  };
-
-  const handleRemoveDrill = (weekNumber: number, drillId: string) => {
-    setWeeks((prev) => prev.map((w) =>
-      w.weekNumber === weekNumber ? { ...w, drills: w.drills.filter((d) => d.id !== drillId) } : w
-    ));
-    setIsDirty(true);
-  };
+  const levelSuggestions = useMemo(() => {
+    const set = new Set<string>();
+    courses.forEach((c) => { if (c.level) set.add(c.level); });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [courses]);
 
   // ─── Save / Delete ─────────────────────────────────────────────────────────
 
@@ -160,23 +131,20 @@ const CourseManagementPage: React.FC = () => {
     }
     setNameError('');
 
-    if (weeks.length < 1) {
-      setApiError('Course must have at least 1 week');
-      return;
-    }
-
     setIsSaving(true);
     setApiError('');
     setSaveMessage('');
 
+    const trimmedLevel = level.trim() || null;
+
     try {
       if (selectedCourseId) {
         // Update existing
-        await updateCourse(selectedCourseId, { name: trimmedName, weeks });
+        await updateCourse(selectedCourseId, { name: trimmedName, level: trimmedLevel, schedule });
         setSaveMessage('Course updated successfully.');
       } else {
         // Create new
-        const created = await createCourse({ name: trimmedName, weeks });
+        const created = await createCourse({ name: trimmedName, weeks: [], level: trimmedLevel, schedule });
         setSelectedCourseId(created.id);
         setSaveMessage('Course created successfully.');
       }
@@ -279,7 +247,7 @@ const CourseManagementPage: React.FC = () => {
 
           {/* Main: Course List | Editor */}
           <div className="curriculum-layout">
-            {/* Left column: course list */}
+            {/* Left column: course list, grouped by level */}
             <div className="curriculum-library">
               <div className="course-list-panel">
                 <div className="course-list-panel__header">
@@ -299,26 +267,33 @@ const CourseManagementPage: React.FC = () => {
                   {courses.length === 0 && (
                     <p className="text-small course-list-panel__empty">No courses yet — create your first one.</p>
                   )}
-                  {courses.map((course: Course) => (
-                    <div
-                      key={course.id}
-                      className={`course-list-card${selectedCourseId === course.id ? ' course-list-card--active' : ''}`}
-                      onClick={() => handleCourseSelect(course.id)}
-                      role="button"
-                      tabIndex={0}
-                    >
-                      <div className="course-list-card__main">
-                        <span className="course-list-card__name">{course.name}</span>
-                        <span className="badge badge-secondary course-list-card__weeks">{course.weeks.length}w</span>
-                      </div>
-                      <button
-                        onClick={(e) => { e.stopPropagation(); void handleDelete(course.id); }}
-                        className="course-list-card__delete"
-                        aria-label={`Delete ${course.name}`}
-                        title="Delete course"
-                      >
-                        ✕
-                      </button>
+                  {groupedCourses.map((group) => (
+                    <div key={group.level}>
+                      <div className="course-list-panel__level-header">{group.level}</div>
+                      {group.courses.map((course: Course) => (
+                        <div
+                          key={course.id}
+                          className={`course-list-card${selectedCourseId === course.id ? ' course-list-card--active' : ''}`}
+                          onClick={() => handleCourseSelect(course.id)}
+                          role="button"
+                          tabIndex={0}
+                        >
+                          <div className="course-list-card__main">
+                            <span className="course-list-card__name">{course.name}</span>
+                            <span className="badge badge-secondary course-list-card__weeks">
+                              {course.schedule?.categories.length ?? 0} cat
+                            </span>
+                          </div>
+                          <button
+                            onClick={(e) => { e.stopPropagation(); void handleDelete(course.id); }}
+                            className="course-list-card__delete"
+                            aria-label={`Delete ${course.name}`}
+                            title="Delete course"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   ))}
                 </div>
@@ -327,8 +302,8 @@ const CourseManagementPage: React.FC = () => {
 
             {/* Course Editor */}
             <div className="curriculum-editor">
-              <div className="card course-editor-header" style={{ marginBottom: 'var(--space-md)' }}>
-                <div className="form-group-stack" style={{ flex: 1 }}>
+              <div className="card course-editor-header" style={{ marginBottom: 'var(--space-md)', flexWrap: 'wrap' }}>
+                <div className="form-group-stack" style={{ flex: 1, minWidth: '200px' }}>
                   <label htmlFor="course-name" className="form-label">Course Title</label>
                   <input
                     id="course-name"
@@ -343,6 +318,24 @@ const CourseManagementPage: React.FC = () => {
                     <span className="text-small" style={{ color: 'var(--color-danger)' }}>{nameError}</span>
                   )}
                 </div>
+
+                <div className="form-group-stack" style={{ width: '180px' }}>
+                  <label htmlFor="course-level" className="form-label">Level</label>
+                  <input
+                    id="course-level"
+                    type="text"
+                    list="course-level-options"
+                    value={level}
+                    onChange={(e) => { setLevel(e.target.value); setIsDirty(true); }}
+                    placeholder="Beginner, Intermediate…"
+                    className="input"
+                    maxLength={100}
+                  />
+                  <datalist id="course-level-options">
+                    {levelSuggestions.map((l) => <option key={l} value={l} />)}
+                  </datalist>
+                </div>
+
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
                   {isDirty && (
                     <span className="course-editor-header__dirty">
@@ -361,16 +354,9 @@ const CourseManagementPage: React.FC = () => {
                 </div>
               </div>
 
-              <CurriculumWeekEditor
-                weeks={weeks}
-                activeWeekNum={activeWeek}
-                onActiveWeekChange={setActiveWeek}
-                onWeekFieldChange={handleWeekFieldChange}
-                onAddWeek={handleAddWeek}
-                onRemoveWeek={handleRemoveWeek}
-                onAddDrill={handleAddDrill}
-                onRemoveDrill={handleRemoveDrill}
-                maxWeeks={MAX_WEEKS}
+              <CurriculumDayGrid
+                schedule={schedule}
+                onScheduleChange={(next) => { setSchedule(next); setIsDirty(true); }}
               />
             </div>
           </div>

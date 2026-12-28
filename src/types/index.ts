@@ -368,6 +368,44 @@ export interface CurriculumPlan {
 }
 
 /* ============================================================================
+   DAY-BASED CURRICULUM SCHEDULE (Level -> Course -> Category -> Track -> Day)
+   ============================================================================ */
+
+/**
+ * CurriculumTrack - one independent drill progression within a Category.
+ * `days` is sparse: only day numbers that actually have drills assigned
+ * are present. Each day can hold a stacked list of drill ids (not just one),
+ * stored by reference (drillId) rather than an embedded Drill snapshot, so a
+ * drill rename elsewhere is reflected automatically wherever it's used.
+ */
+export interface CurriculumTrack {
+  id: string;
+  days: Record<number, string[]>; // day number (1-based) -> ordered drillIds
+}
+
+/**
+ * CurriculumCategory - a named grouping within a Course (e.g. "Grip",
+ * "Footwork", "Strokes FH"), holding a free, coach-managed number of Tracks.
+ */
+export interface CurriculumCategory {
+  id: string;
+  name: string;
+  tracks: CurriculumTrack[];
+}
+
+/**
+ * CourseSchedule - the day-based curriculum grid for a Course or
+ * curriculum_plan. Replaces the old week-based `weeks`/`WeekPlan` shape for
+ * anything built with the new curriculum editor. `totalDays` is the current
+ * number of day-columns in the grid ("+ Add Day" extends it); it's a display
+ * concept only -- actual progression speed is driven elsewhere (see Stage 2).
+ */
+export interface CourseSchedule {
+  totalDays: number;
+  categories: CurriculumCategory[];
+}
+
+/* ============================================================================
    TRAINING LOG TYPES
    ============================================================================ */
 

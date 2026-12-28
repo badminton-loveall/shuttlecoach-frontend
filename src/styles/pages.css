@@ -2184,6 +2184,15 @@
   text-align: center;
 }
 
+.course-list-panel__level-header {
+  padding: 6px 8px 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
 .course-list-card {
   display: flex;
   align-items: center;

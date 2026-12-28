@@ -1,0 +1,366 @@
+/* ============================================================================
+   CurriculumDayGrid Component Styles
+   Drag-and-drop Category/Track x Day curriculum grid (Pointer Events based —
+   see the component file header for why there's no DnD library here).
+   BEM methodology using design tokens, matching CurriculumWeekEditor.css.
+   ============================================================================ */
+
+.curriculum-day-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: var(--space-md);
+  align-items: start;
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md);
+  position: relative;
+}
+
+@media (max-width: 768px) {
+  .curriculum-day-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.curriculum-day-grid--disabled {
+  opacity: 0.75;
+}
+
+/* ============================================================================
+   Drill tree (left panel)
+   ============================================================================ */
+
+.curriculum-day-grid__tree {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  max-height: 640px;
+}
+
+.curriculum-day-grid__tree-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-hover);
+}
+
+.curriculum-day-grid__selection-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 6px 10px;
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+  background: rgba(184, 225, 53, 0.1);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.curriculum-day-grid__selection-banner button {
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  font-size: var(--font-sm);
+}
+
+.curriculum-day-grid__tree-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-xs);
+}
+
+.curriculum-day-grid__tree-category-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  background: var(--surface-hover);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.curriculum-day-grid__tree-category:first-child .curriculum-day-grid__tree-category-header {
+  margin-top: 0;
+}
+
+.curriculum-day-grid__tree-caret {
+  width: 10px;
+  flex-shrink: 0;
+}
+
+.curriculum-day-grid__tree-drill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 20px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-sm);
+  color: var(--text-primary);
+}
+
+.curriculum-day-grid__tree-drill:hover {
+  background: var(--surface-hover);
+}
+
+.curriculum-day-grid__drag-handle {
+  cursor: grab;
+  color: var(--text-tertiary);
+  touch-action: none;
+  user-select: none;
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px;
+}
+
+.curriculum-day-grid__drag-handle:active {
+  cursor: grabbing;
+}
+
+.curriculum-day-grid__drill-name {
+  cursor: text;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.curriculum-day-grid__drill-name:hover {
+  text-decoration: underline dotted;
+}
+
+.curriculum-day-grid__rename-input {
+  flex: 1;
+  font-size: var(--font-sm);
+  padding: 2px 6px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+/* ============================================================================
+   Category/Track x Day grid (right panel)
+   ============================================================================ */
+
+.curriculum-day-grid__grid-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.curriculum-day-grid__grid {
+  display: grid;
+  grid-auto-rows: min-content;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow: auto;
+  max-height: 640px;
+}
+
+.curriculum-day-grid__corner-cell,
+.curriculum-day-grid__day-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-hover);
+  border-bottom: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.curriculum-day-grid__corner-cell {
+  left: 0;
+  z-index: 3;
+  text-align: left;
+}
+
+.curriculum-day-grid__add-day {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border: none;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-hover);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.curriculum-day-grid__add-day:disabled {
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+.curriculum-day-grid__category-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 6px 8px;
+  background: var(--surface-hover);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.curriculum-day-grid__category-name {
+  flex: 1;
+  font-weight: var(--weight-semibold);
+  padding: 4px 8px;
+  font-size: var(--font-sm);
+}
+
+.curriculum-day-grid__track-label {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px 6px 20px;
+  background: var(--surface-card);
+  border-right: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-default);
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+}
+
+.curriculum-day-grid__small-btn {
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-tertiary);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  padding: 2px 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.curriculum-day-grid__small-btn:hover {
+  background: var(--surface-hover);
+}
+
+.curriculum-day-grid__small-btn--danger:hover {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.curriculum-day-grid__cell {
+  min-height: 44px;
+  border-right: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-default);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--surface-card);
+}
+
+.curriculum-day-grid__cell--hover {
+  background: rgba(184, 225, 53, 0.15);
+  outline: 2px dashed var(--color-primary);
+  outline-offset: -2px;
+}
+
+.curriculum-day-grid__cell-placeholder {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.curriculum-day-grid__track-end-spacer {
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-card);
+}
+
+.curriculum-day-grid__chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: rgba(184, 225, 53, 0.12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 2px 4px 2px 6px;
+  font-size: 11px;
+  color: var(--text-primary);
+  cursor: grab;
+  touch-action: none;
+}
+
+.curriculum-day-grid__chip:active {
+  cursor: grabbing;
+}
+
+.curriculum-day-grid__chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.curriculum-day-grid__chip-remove {
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 10px;
+  padding: 0 2px;
+  touch-action: auto;
+}
+
+.curriculum-day-grid__chip-remove:hover {
+  color: var(--color-danger);
+}
+
+.curriculum-day-grid__empty {
+  padding: var(--space-lg);
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: var(--font-sm);
+}
+
+.curriculum-day-grid__add-category {
+  align-self: flex-start;
+  width: auto;
+}
+
+/* ============================================================================
+   Drag ghost — follows the pointer while dragging (mouse or touch)
+   ============================================================================ */
+
+.curriculum-day-grid__drag-ghost {
+  position: fixed;
+  z-index: 1000;
+  transform: translate(-50%, -140%);
+  background: var(--text-primary);
+  color: var(--surface-card);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: var(--weight-semibold);
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
