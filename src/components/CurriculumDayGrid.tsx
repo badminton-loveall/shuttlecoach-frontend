@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Drill, CourseSchedule } from '../types';
 import { useDrills } from '../hooks/useDrills';
 import { getDrillCategoryOptions } from '../constants/drillCatalogCategories';
@@ -36,6 +37,12 @@ type DragPayload =
   | { kind: 'tree'; drillIds: string[] }
   | { kind: 'cell'; day: number; drillId: string };
 
+/** A day, and the drill the dragged ones will sit in front of (none: the end). */
+interface DropTarget {
+  day: number;
+  before?: string;
+}
+
 interface CurriculumDayGridProps {
   schedule: CourseSchedule;
   onScheduleChange: (next: CourseSchedule) => void;
@@ -71,7 +78,7 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
   // window pointer listeners without waiting on a re-render.
   const [dragPayload, setDragPayload] = useState<DragPayload | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
-  const [hoveredDay, setHoveredDay] = useState<number | null>(null);
+  const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const isDraggingRef = useRef(false);
 
   const drillById = useCallback(
@@ -152,10 +159,16 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
 
   // ─── Drag and drop (Pointer Events — see file header for why) ─────────────
 
-  const findDropDay = (x: number, y: number): number | null => {
+  const findDropTarget = (x: number, y: number): DropTarget | null => {
     const el = document.elementFromPoint(x, y);
     const cell = el?.closest('[data-drop-cell="true"]') as HTMLElement | null;
-    return cell?.dataset.day ? Number(cell.dataset.day) : null;
+    if (!cell?.dataset.day) return null;
+    // Land in front of the first drill whose middle is below the pointer.
+    const next = Array.from(cell.querySelectorAll<HTMLElement>('[data-drill-id]')).find((chip) => {
+      const rect = chip.getBoundingClientRect();
+      return y < rect.top + rect.height / 2;
+    });
+    return { day: Number(cell.dataset.day), before: next?.dataset.drillId };
   };
 
   const startDrag = (payload: DragPayload, e: React.PointerEvent) => {
@@ -174,7 +187,7 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
       }
       if (state.dragging) {
         setDragPos({ x: ev.clientX, y: ev.clientY });
-        setHoveredDay(findDropDay(ev.clientX, ev.clientY));
+        setDropTarget(findDropTarget(ev.clientX, ev.clientY));
       }
     };
 
@@ -185,22 +198,24 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
       isDraggingRef.current = false;
       setDragPayload(null);
       setDragPos(null);
-      setHoveredDay(null);
+      setDropTarget(null);
     };
 
     const onUp = (ev: PointerEvent) => {
       const wasDragging = state.dragging;
-      const day = wasDragging ? findDropDay(ev.clientX, ev.clientY) : null;
+      const target = wasDragging ? findDropTarget(ev.clientX, ev.clientY) : null;
       cleanup();
-      if (day === null) return;
+      if (!target) return;
+      const { day, before } = target;
 
       if (payload.kind === 'tree') {
-        changeSchedule({ add: { day, drillIds: payload.drillIds } });
+        changeSchedule({ add: { day, before, drillIds: payload.drillIds } });
         setCheckedDrillIds(new Set());
-      } else if (day !== payload.day) {
+      } else {
         changeSchedule({
-          remove: { day: payload.day, drillId: payload.drillId },
-          add: { day, drillIds: [payload.drillId] },
+          // Within the same day, adding already moves it.
+          remove: day === payload.day ? undefined : { day: payload.day, drillId: payload.drillId },
+          add: { day, before, drillIds: [payload.drillId] },
         });
       }
     };
@@ -212,11 +227,26 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
     window.addEventListener('pointercancel', onCancel);
   };
 
+  /** Grabbing a ticked drill drags every ticked one. */
+  const startTreeDrag = (drillId: string, e: React.PointerEvent) =>
+    startDrag(
+      {
+        kind: 'tree',
+        drillIds: checkedDrillIds.has(drillId) ? Array.from(checkedDrillIds) : [drillId],
+      },
+      e
+    );
+
   // ─── Render ─────────────────────────────────────────────────────────────────
 
   const dayNumbers = Array.from({ length: schedule.totalDays }, (_, i) => i + 1);
   const columnTemplate = `repeat(${schedule.totalDays}, 200px) 72px`;
   const scheduled = drillsByDay(schedule);
+  const draggedIds = !dragPayload
+    ? []
+    : dragPayload.kind === 'tree'
+      ? dragPayload.drillIds
+      : [dragPayload.drillId];
 
   return (
     <div className={`curriculum-day-grid${disabled ? ' curriculum-day-grid--disabled' : ''}`}>
@@ -265,17 +295,7 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
                   <div key={drill.id} className="curriculum-day-grid__tree-drill">
                     <span
                       className="curriculum-day-grid__drag-handle"
-                      onPointerDown={(e) =>
-                        startDrag(
-                          {
-                            kind: 'tree',
-                            drillIds: checkedDrillIds.has(drill.id)
-                              ? Array.from(checkedDrillIds)
-                              : [drill.id],
-                          },
-                          e
-                        )
-                      }
+                      onPointerDown={(e) => startTreeDrag(drill.id, e)}
                       title="Drag to a day"
                       aria-label={`Drag ${drill.name} to a day`}
                     >
@@ -302,6 +322,10 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
                     ) : (
                       <span
                         className="curriculum-day-grid__drill-name"
+                        // Mouse only: on touch, swiping a name must still scroll the list.
+                        onPointerDown={(e) => {
+                          if (e.pointerType === 'mouse' && e.button === 0) startTreeDrag(drill.id, e);
+                        }}
                         onClick={() => startRename(drill)}
                         title={
                           drill.centerId
@@ -346,7 +370,7 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
                     data-drop-cell="true"
                     data-day={day}
                     className={`curriculum-day-grid__cell${
-                      hoveredDay === day ? ' curriculum-day-grid__cell--hover' : ''
+                      dropTarget?.day === day ? ' curriculum-day-grid__cell--hover' : ''
                     }`}
                   >
                     {drillIds.length === 0 && (
@@ -357,7 +381,12 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
                       return (
                         <div
                           key={drillId}
-                          className="curriculum-day-grid__chip"
+                          data-drill-id={drillId}
+                          className={`curriculum-day-grid__chip${
+                            dropTarget?.day === day && dropTarget.before === drillId
+                              ? ' curriculum-day-grid__chip--drop-before'
+                              : ''
+                          }`}
                           title={d?.name}
                           onPointerDown={(e) => startDrag({ kind: 'cell', day, drillId }, e)}
                         >
@@ -378,24 +407,31 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
                         </div>
                       );
                     })}
+                    {dropTarget?.day === day && !dropTarget.before && drillIds.length > 0 && (
+                      <div className="curriculum-day-grid__drop-end" />
+                    )}
                   </div>
                 );
               })}
         </div>
       </div>
 
-      {dragPayload && dragPos && (
-        <div
-          className="curriculum-day-grid__drag-ghost"
-          style={{ left: dragPos.x, top: dragPos.y }}
-        >
-          {dragPayload.kind === 'tree'
-            ? dragPayload.drillIds.length === 1
-              ? drillById(dragPayload.drillIds[0])?.name ?? 'Drill'
-              : `${dragPayload.drillIds.length} drills`
-            : drillById(dragPayload.drillId)?.name ?? 'Drill'}
-        </div>
-      )}
+      {/* Portalled to <body> so no transformed ancestor can offset it from the pointer. */}
+      {dragPayload &&
+        dragPos &&
+        createPortal(
+          <div
+            className={`curriculum-day-grid__drag-ghost${
+              draggedIds.length > 1 ? ' curriculum-day-grid__drag-ghost--stack' : ''
+            }`}
+            style={{ left: dragPos.x, top: dragPos.y }}
+          >
+            {draggedIds.length > 1
+              ? `${draggedIds.length} drills`
+              : drillById(draggedIds[0])?.name ?? 'Drill'}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

@@ -21,6 +21,19 @@ describe('day schedule', () => {
     expect(next.categories[0].tracks[0].days).toEqual({ 1: ['bh1', 'fh1'], 2: ['bh2'], 3: ['fh1'] });
   });
 
+  it('reorders drills within a day', () => {
+    const day = { totalDays: 1, categories: [] };
+    const full = editSchedule(day, { add: { day: 1, drillIds: ['a', 'b', 'c'] } });
+    const order = (drillId: string, before?: string) =>
+      drillsByDay(editSchedule(full, { add: { day: 1, drillIds: [drillId], before } }))[1];
+
+    expect(order('c', 'a')).toEqual(['c', 'a', 'b']);
+    expect(order('a', 'c')).toEqual(['b', 'a', 'c']);
+    expect(order('a')).toEqual(['b', 'c', 'a']);
+    expect(order('b', 'b')).toEqual(['a', 'b', 'c']);
+    expect(order('d', 'b')).toEqual(['a', 'd', 'b', 'c']);
+  });
+
   it('moves and removes drills', () => {
     const moved = editSchedule(legacy, {
       remove: { day: 2, drillId: 'bh2' },

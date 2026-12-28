@@ -21,10 +21,13 @@ export function drillsByDay(schedule: CourseSchedule): DayDrills {
   return days;
 }
 
-/** Adds and/or removes drills on days. */
+/**
+ * Adds and/or removes drills on days. Added drills go in front of `before`,
+ * or at the end; ones already on that day are moved there.
+ */
 export function editSchedule(
   schedule: CourseSchedule,
-  change: { add?: { day: number; drillIds: string[] }; remove?: { day: number; drillId: string } }
+  change: { add?: { day: number; drillIds: string[]; before?: string }; remove?: { day: number; drillId: string } }
 ): CourseSchedule {
   const days = drillsByDay(schedule);
 
@@ -34,8 +37,15 @@ export function editSchedule(
     if (days[day].length === 0) delete days[day];
   }
   if (change.add) {
-    const { day, drillIds } = change.add;
-    days[day] = [...new Set([...(days[day] ?? []), ...drillIds])];
+    const { day, drillIds, before } = change.add;
+    const current = days[day] ?? [];
+    // Dropping a drill on its own slot leaves it where it is.
+    const anchor = current
+      .slice(before ? Math.max(current.indexOf(before), 0) : current.length)
+      .find((id) => !drillIds.includes(id));
+    const rest = current.filter((id) => !drillIds.includes(id));
+    rest.splice(anchor ? rest.indexOf(anchor) : rest.length, 0, ...new Set(drillIds));
+    days[day] = rest;
   }
 
   return {
