@@ -3,21 +3,21 @@ import type { Drill, CourseSchedule } from '../types';
 import { useDrills } from '../hooks/useDrills';
 import { getDrillCategoryOptions } from '../constants/drillCatalogCategories';
 import apiClient from '../utils/apiClient';
+import { editSchedule, groupByDrillCategory } from '../utils/categorySchedule';
 import './CurriculumDayGrid.css';
 
 /**
  * CurriculumDayGrid
  *
- * Day-based curriculum editor: Category -> Track -> Day grid, replacing the
- * old week-based CurriculumWeekEditor for anything built with the new
- * curriculum model (Level -> Course -> Category -> Track -> Day). A cell is
- * one (track, day) pair and can hold several stacked drills.
+ * Day-based curriculum editor: one row per drill category (Backhand,
+ * Forehand, …) and one column per day. A cell can hold several stacked
+ * drills, and a drill always sits in its own category's row.
  *
  * Left panel is a collapsible drill tree (grouped the same way DrillsTab's
  * category dropdown is computed, via getDrillCategoryOptions) with
  * multi-select checkboxes and inline rename (same PATCH /drills/:id DrillsTab
  * uses — a rename here shows up everywhere else immediately on refetch).
- * Right panel is the Category/Track x Day grid.
+ * Right panel is the Category x Day grid.
  *
  * Drag and drop is implemented with native Pointer Events rather than a DnD
  * library: @dnd-kit was the original plan, but the npm registry is blocked
@@ -33,16 +33,9 @@ import './CurriculumDayGrid.css';
  * dragging from the tree always adds a fresh reference.
  */
 
-function makeId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `id-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
 type DragPayload =
   | { kind: 'tree'; drillIds: string[] }
-  | { kind: 'cell'; trackId: string; day: number; drillId: string };
+  | { kind: 'cell'; day: number; drillId: string };
 
 interface CurriculumDayGridProps {
   schedule: CourseSchedule;
@@ -79,7 +72,7 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
   // window pointer listeners without waiting on a re-render.
   const [dragPayload, setDragPayload] = useState<DragPayload | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
-  const [hoveredCellKey, setHoveredCellKey] = useState<string | null>(null);
+  const [hoveredDay, setHoveredDay] = useState<number | null>(null);
   const isDraggingRef = useRef(false);
 
   const drillById = useCallback(
@@ -148,133 +141,24 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
     }
   };
 
-  // ─── Schedule mutation helpers (all immutable) ─────────────────────────────
+  // ─── Schedule changes ──────────────────────────────────────────────────────
 
-  const updateSchedule = (mutator: (s: CourseSchedule) => CourseSchedule) => {
-    onScheduleChange(mutator(schedule));
-  };
+  const categoryOf = (drillId: string) => drillById(drillId)?.category;
 
-  const addCategory = () => {
-    updateSchedule((s) => ({
-      ...s,
-      categories: [...s.categories, { id: makeId(), name: '', tracks: [{ id: makeId(), days: {} }] }],
-    }));
-  };
-
-  const removeCategory = (categoryId: string) => {
-    if (!window.confirm('Remove this category and all its tracks?')) return;
-    updateSchedule((s) => ({ ...s, categories: s.categories.filter((c) => c.id !== categoryId) }));
-  };
-
-  const renameCategory = (categoryId: string, name: string) => {
-    updateSchedule((s) => ({
-      ...s,
-      categories: s.categories.map((c) => (c.id === categoryId ? { ...c, name } : c)),
-    }));
-  };
-
-  const addTrack = (categoryId: string) => {
-    updateSchedule((s) => ({
-      ...s,
-      categories: s.categories.map((c) =>
-        c.id === categoryId ? { ...c, tracks: [...c.tracks, { id: makeId(), days: {} }] } : c
-      ),
-    }));
-  };
-
-  const removeTrack = (categoryId: string, trackId: string) => {
-    if (!window.confirm('Remove this track and its assigned drills?')) return;
-    updateSchedule((s) => ({
-      ...s,
-      categories: s.categories.map((c) =>
-        c.id === categoryId ? { ...c, tracks: c.tracks.filter((t) => t.id !== trackId) } : c
-      ),
-    }));
-  };
+  const changeSchedule = (change: Parameters<typeof editSchedule>[2]) =>
+    onScheduleChange(editSchedule(schedule, categoryOf, change));
 
   const addDay = () => {
     if (schedule.totalDays >= maxDays) return;
-    updateSchedule((s) => ({ ...s, totalDays: s.totalDays + 1 }));
-  };
-
-  const addDrillsToCell = (trackId: string, day: number, drillIds: string[]) => {
-    updateSchedule((s) => ({
-      ...s,
-      categories: s.categories.map((c) => ({
-        ...c,
-        tracks: c.tracks.map((t) => {
-          if (t.id !== trackId) return t;
-          const existing = t.days[day] ?? [];
-          const toAdd = drillIds.filter((id) => !existing.includes(id));
-          if (toAdd.length === 0) return t;
-          return { ...t, days: { ...t.days, [day]: [...existing, ...toAdd] } };
-        }),
-      })),
-    }));
-  };
-
-  const moveDrillBetweenCells = (
-    fromTrackId: string,
-    fromDay: number,
-    toTrackId: string,
-    toDay: number,
-    drillId: string
-  ) => {
-    if (fromTrackId === toTrackId && fromDay === toDay) return;
-    updateSchedule((s) => ({
-      ...s,
-      categories: s.categories.map((c) => ({
-        ...c,
-        tracks: c.tracks.map((t) => {
-          let next = t;
-          if (next.id === fromTrackId) {
-            const existing = next.days[fromDay] ?? [];
-            const nextDays = { ...next.days };
-            const filtered = existing.filter((id) => id !== drillId);
-            if (filtered.length === 0) delete nextDays[fromDay];
-            else nextDays[fromDay] = filtered;
-            next = { ...next, days: nextDays };
-          }
-          if (next.id === toTrackId) {
-            const existing = next.days[toDay] ?? [];
-            if (!existing.includes(drillId)) {
-              next = { ...next, days: { ...next.days, [toDay]: [...existing, drillId] } };
-            }
-          }
-          return next;
-        }),
-      })),
-    }));
-  };
-
-  const removeDrillFromCell = (trackId: string, day: number, drillId: string) => {
-    updateSchedule((s) => ({
-      ...s,
-      categories: s.categories.map((c) => ({
-        ...c,
-        tracks: c.tracks.map((t) => {
-          if (t.id !== trackId) return t;
-          const existing = t.days[day] ?? [];
-          const filtered = existing.filter((id) => id !== drillId);
-          const nextDays = { ...t.days };
-          if (filtered.length === 0) delete nextDays[day];
-          else nextDays[day] = filtered;
-          return { ...t, days: nextDays };
-        }),
-      })),
-    }));
+    onScheduleChange({ ...schedule, totalDays: schedule.totalDays + 1 });
   };
 
   // ─── Drag and drop (Pointer Events — see file header for why) ─────────────
 
-  const findDropCell = (x: number, y: number): { trackId: string; day: number } | null => {
+  const findDropDay = (x: number, y: number): number | null => {
     const el = document.elementFromPoint(x, y);
     const cell = el?.closest('[data-drop-cell="true"]') as HTMLElement | null;
-    if (!cell) return null;
-    const trackId = cell.dataset.trackId;
-    const day = cell.dataset.day ? Number(cell.dataset.day) : NaN;
-    if (!trackId || Number.isNaN(day)) return null;
-    return { trackId, day };
+    return cell?.dataset.day ? Number(cell.dataset.day) : null;
   };
 
   const startDrag = (payload: DragPayload, e: React.PointerEvent) => {
@@ -293,8 +177,7 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
       }
       if (state.dragging) {
         setDragPos({ x: ev.clientX, y: ev.clientY });
-        const cell = findDropCell(ev.clientX, ev.clientY);
-        setHoveredCellKey(cell ? `${cell.trackId}:${cell.day}` : null);
+        setHoveredDay(findDropDay(ev.clientX, ev.clientY));
       }
     };
 
@@ -305,20 +188,23 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
       isDraggingRef.current = false;
       setDragPayload(null);
       setDragPos(null);
-      setHoveredCellKey(null);
+      setHoveredDay(null);
     };
 
     const onUp = (ev: PointerEvent) => {
       const wasDragging = state.dragging;
-      const cell = wasDragging ? findDropCell(ev.clientX, ev.clientY) : null;
+      const day = wasDragging ? findDropDay(ev.clientX, ev.clientY) : null;
       cleanup();
-      if (!wasDragging || !cell) return;
+      if (day === null) return;
 
       if (payload.kind === 'tree') {
-        addDrillsToCell(cell.trackId, cell.day, payload.drillIds);
+        changeSchedule({ add: { day, drillIds: payload.drillIds } });
         setCheckedDrillIds(new Set());
-      } else {
-        moveDrillBetweenCells(payload.trackId, payload.day, cell.trackId, cell.day, payload.drillId);
+      } else if (day !== payload.day) {
+        changeSchedule({
+          remove: { day: payload.day, drillId: payload.drillId },
+          add: { day, drillIds: [payload.drillId] },
+        });
       }
     };
 
@@ -333,6 +219,20 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
 
   const dayNumbers = Array.from({ length: schedule.totalDays }, (_, i) => i + 1);
   const columnTemplate = `200px repeat(${schedule.totalDays}, 110px) 72px`;
+
+  // Every category in the library gets a row, plus any the course already uses.
+  const scheduled = groupByDrillCategory(schedule, categoryOf);
+  const rowNames = Array.from(
+    new Set([...allDrills.map((d) => d.category), ...scheduled.keys()])
+  ).sort((a, b) => a.localeCompare(b));
+
+  // While dragging, highlight the hovered day in the rows the drills will land in.
+  const draggedIds = !dragPayload
+    ? []
+    : dragPayload.kind === 'tree'
+      ? dragPayload.drillIds
+      : [dragPayload.drillId];
+  const draggedCategories = new Set(draggedIds.map(categoryOf));
 
   return (
     <div className={`curriculum-day-grid${disabled ? ' curriculum-day-grid--disabled' : ''}`}>
@@ -436,10 +336,10 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
         </div>
       </div>
 
-      {/* ─── Right: Category/Track x Day grid ─── */}
+      {/* ─── Right: Category x Day grid ─── */}
       <div className="curriculum-day-grid__grid-wrapper">
         <div className="curriculum-day-grid__grid" style={{ gridTemplateColumns: columnTemplate }}>
-          <div className="curriculum-day-grid__corner-cell">Category / Track</div>
+          <div className="curriculum-day-grid__corner-cell">Category</div>
           {dayNumbers.map((day) => (
             <div key={day} className="curriculum-day-grid__day-header">
               Day {day}
@@ -455,123 +355,67 @@ export const CurriculumDayGrid: React.FC<CurriculumDayGridProps> = ({
             + Day
           </button>
 
-          {schedule.categories.map((category) => (
-            <React.Fragment key={category.id}>
-              <div
-                className="curriculum-day-grid__category-row"
-                style={{ gridColumn: `1 / span ${schedule.totalDays + 2}` }}
-              >
-                <input
-                  className="input curriculum-day-grid__category-name"
-                  value={category.name}
-                  onChange={(e) => renameCategory(category.id, e.target.value)}
-                  placeholder="Category name, e.g. Grip"
-                  disabled={disabled}
-                />
-                <button
-                  type="button"
-                  className="curriculum-day-grid__small-btn"
-                  onClick={() => addTrack(category.id)}
-                  disabled={disabled}
-                >
-                  + Track
-                </button>
-                <button
-                  type="button"
-                  className="curriculum-day-grid__small-btn curriculum-day-grid__small-btn--danger"
-                  onClick={() => removeCategory(category.id)}
-                  disabled={disabled}
-                  aria-label={`Remove category ${category.name || 'Untitled'}`}
-                >
-                  ✕
-                </button>
-              </div>
+          {rowNames.map((category) => (
+            <React.Fragment key={category}>
+              <div className="curriculum-day-grid__row-label">{category}</div>
 
-              {category.tracks.map((track, trackIndex) => (
-                <React.Fragment key={track.id}>
-                  <div className="curriculum-day-grid__track-label">
-                    <span>Track {trackIndex + 1}</span>
-                    <button
-                      type="button"
-                      className="curriculum-day-grid__small-btn curriculum-day-grid__small-btn--danger"
-                      onClick={() => removeTrack(category.id, track.id)}
-                      disabled={disabled}
-                      aria-label={`Remove track ${trackIndex + 1}`}
-                    >
-                      ✕
-                    </button>
-                  </div>
-
-                  {dayNumbers.map((day) => {
-                    const cellKey = `${track.id}:${day}`;
-                    const drillIds = track.days[day] ?? [];
-                    return (
-                      <div
-                        key={day}
-                        data-drop-cell="true"
-                        data-track-id={track.id}
-                        data-day={day}
-                        className={`curriculum-day-grid__cell${
-                          hoveredCellKey === cellKey ? ' curriculum-day-grid__cell--hover' : ''
-                        }`}
-                      >
-                        {drillIds.length === 0 && (
-                          <span className="curriculum-day-grid__cell-placeholder">+</span>
-                        )}
-                        {drillIds.map((drillId) => {
-                          const d = drillById(drillId);
-                          return (
-                            <div
-                              key={drillId}
-                              className="curriculum-day-grid__chip"
-                              onPointerDown={(e) =>
-                                startDrag({ kind: 'cell', trackId: track.id, day, drillId }, e)
-                              }
+              {dayNumbers.map((day) => {
+                const drillIds = scheduled.get(category)?.[day] ?? [];
+                const isTarget = hoveredDay === day && draggedCategories.has(category);
+                return (
+                  <div
+                    key={day}
+                    data-drop-cell="true"
+                    data-day={day}
+                    className={`curriculum-day-grid__cell${
+                      isTarget ? ' curriculum-day-grid__cell--hover' : ''
+                    }`}
+                  >
+                    {drillIds.length === 0 && (
+                      <span className="curriculum-day-grid__cell-placeholder">+</span>
+                    )}
+                    {drillIds.map((drillId) => {
+                      const d = drillById(drillId);
+                      return (
+                        <div
+                          key={drillId}
+                          className="curriculum-day-grid__chip"
+                          title={d?.name}
+                          onPointerDown={(e) => startDrag({ kind: 'cell', day, drillId }, e)}
+                        >
+                          <span className="curriculum-day-grid__chip-name">
+                            {d ? d.name : '(deleted drill)'}
+                          </span>
+                          {!disabled && (
+                            <button
+                              type="button"
+                              className="curriculum-day-grid__chip-remove"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={() => changeSchedule({ remove: { day, drillId } })}
+                              aria-label={`Remove ${d ? d.name : 'drill'} from Day ${day}`}
                             >
-                              <span className="curriculum-day-grid__chip-name">
-                                {d ? d.name : '(deleted drill)'}
-                              </span>
-                              {!disabled && (
-                                <button
-                                  type="button"
-                                  className="curriculum-day-grid__chip-remove"
-                                  onPointerDown={(e) => e.stopPropagation()}
-                                  onClick={() => removeDrillFromCell(track.id, day, drillId)}
-                                  aria-label={`Remove ${d ? d.name : 'drill'} from Day ${day}`}
-                                >
-                                  ✕
-                                </button>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    );
-                  })}
-                  <div className="curriculum-day-grid__track-end-spacer" />
-                </React.Fragment>
-              ))}
+                              ✕
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+              <div className="curriculum-day-grid__track-end-spacer" />
             </React.Fragment>
           ))}
 
-          {schedule.categories.length === 0 && (
+          {rowNames.length === 0 && (
             <div
               className="curriculum-day-grid__empty"
               style={{ gridColumn: `1 / span ${schedule.totalDays + 2}` }}
             >
-              No categories yet — add one to start building the grid.
+              No drills in your library yet — add drills to start building the curriculum.
             </div>
           )}
         </div>
-
-        <button
-          type="button"
-          className="btn btn-secondary curriculum-day-grid__add-category"
-          onClick={addCategory}
-          disabled={disabled}
-        >
-          + Category
-        </button>
       </div>
 
       {dragPayload && dragPos && (

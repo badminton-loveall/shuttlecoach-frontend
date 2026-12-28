@@ -1,6 +1,6 @@
 /* ============================================================================
    CurriculumDayGrid Component Styles
-   Drag-and-drop Category/Track x Day curriculum grid (Pointer Events based —
+   Drag-and-drop Category x Day curriculum grid (Pointer Events based —
    see the component file header for why there's no DnD library here).
    BEM methodology using design tokens, matching CurriculumWeekEditor.css.
    ============================================================================ */
@@ -160,7 +160,7 @@
 }
 
 /* ============================================================================
-   Category/Track x Day grid (right panel)
+   Category x Day grid (right panel)
    ============================================================================ */
 
 .curriculum-day-grid__grid-wrapper {
@@ -220,56 +220,19 @@
   cursor: not-allowed;
 }
 
-.curriculum-day-grid__category-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: 6px 8px;
-  background: var(--surface-hover);
-  border-bottom: 1px solid var(--border-default);
-}
-
-.curriculum-day-grid__category-name {
-  flex: 1;
-  font-weight: var(--weight-semibold);
-  padding: 4px 8px;
-  font-size: var(--font-sm);
-}
-
-.curriculum-day-grid__track-label {
+.curriculum-day-grid__row-label {
   position: sticky;
   left: 0;
   z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 6px 8px 6px 20px;
+  padding: 6px 8px;
   background: var(--surface-card);
   border-right: 1px solid var(--border-default);
   border-bottom: 1px solid var(--border-default);
   font-size: var(--font-sm);
-  color: var(--text-secondary);
-}
-
-.curriculum-day-grid__small-btn {
-  border: 1px solid var(--border-default);
-  background: var(--surface-card);
-  color: var(--text-tertiary);
-  border-radius: var(--radius-sm);
-  font-size: 11px;
-  padding: 2px 6px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.curriculum-day-grid__small-btn:hover {
-  background: var(--surface-hover);
-}
-
-.curriculum-day-grid__small-btn--danger:hover {
-  color: var(--color-danger);
-  border-color: var(--color-danger);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
 }
 
 .curriculum-day-grid__cell {
@@ -346,11 +309,6 @@
   text-align: center;
   color: var(--text-tertiary);
   font-size: var(--font-sm);
-}
-
-.curriculum-day-grid__add-category {
-  align-self: flex-start;
-  width: auto;
 }
 
 /* ============================================================================

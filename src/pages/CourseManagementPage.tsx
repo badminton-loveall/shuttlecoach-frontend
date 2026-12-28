@@ -12,7 +12,7 @@ import '../styles/pages.css';
  *
  * Dedicated CRUD page for reusable curriculum course templates.
  * Master-detail layout: course list (left, grouped by Level) + the day-based
- * Category/Track x Day grid editor (right), via CurriculumDayGrid.
+ * Category x Day grid editor (right), via CurriculumDayGrid.
  *
  * This page no longer reads or writes the old `weeks`/CourseWeek data — a
  * course's day-based `schedule` is the only thing the new editor touches.
@@ -293,7 +293,7 @@ const CourseManagementPage: React.FC = () => {
                               )}
                             </span>
                             <span className="badge badge-secondary course-list-card__weeks">
-                              {course.schedule?.categories.length ?? 0} cat
+                              {course.schedule?.totalDays ?? 0} days
                             </span>
                           </div>
                           {(course.access ?? 'owner') === 'owner' && (
