@@ -306,8 +306,9 @@
   bottom: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
-  min-width: 180px;
-  max-width: 260px;
+  width: max-content;
+  min-width: 240px;
+  max-width: 340px;
   background-color: var(--surface-card, var(--surface-card));
   border: 1px solid var(--border-default, var(--border-default));
   border-radius: var(--radius-md, 8px);
@@ -341,7 +342,7 @@
 }
 
 .day-cell__tooltip-heading {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text-primary, var(--text-primary));
   margin-bottom: 4px;
@@ -350,18 +351,18 @@
 }
 
 .day-cell__tooltip-time {
-  font-size: var(--font-xs, 11px);
+  font-size: 14px;
   font-weight: var(--weight-semibold, 600);
   color: var(--text-primary, var(--text-primary));
 }
 
 .day-cell__tooltip-focus {
-  font-size: var(--font-xs, 11px);
+  font-size: 14px;
   color: var(--text-secondary, var(--text-secondary));
 }
 
 .day-cell__tooltip-no-drills {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-tertiary, var(--text-tertiary));
   font-style: italic;
 }
@@ -374,12 +375,12 @@
 }
 
 .day-cell__tooltip-drill {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--color-success);
 }
 
 .day-cell__tooltip-week {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: var(--weight-medium, 500);
   color: var(--text-tertiary, var(--text-tertiary));
   text-transform: uppercase;
@@ -387,18 +388,18 @@
 }
 
 .day-cell__tooltip-note {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-secondary, var(--text-secondary));
   font-style: italic;
 }
 
 .day-cell__tooltip-attendance {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--color-success, var(--color-success));
 }
 
 .day-cell__tooltip-hint {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: var(--weight-medium, 500);
   color: var(--color-primary-dark, var(--color-primary));
   margin-top: 2px;
@@ -438,8 +439,8 @@
 
 @media (max-width: 600px) {
   .day-cell__tooltip {
-    min-width: 140px;
-    max-width: 200px;
-    font-size: 10px;
+    min-width: 180px;
+    max-width: 260px;
+    font-size: 13px;
   }
 }
