@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import type { Gender, SkillLevel } from '../types';
 import { StudentCourses } from './StudentCourses';
+import { PhotoUpload } from './PhotoUpload';
 import { NewCourseLineUp } from './NewCourseLineUp';
 import apiClient from '../utils/apiClient';
 import './EnrollStudentModal.css';
@@ -615,18 +616,11 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
                         disabled={isSubmitting}
                       />
                     </div>
-                    <div className="form-group">
-                      <label htmlFor="profilePhoto" className="form-label">Profile Photo URL <span className="form-optional">(optional)</span></label>
-                      <input
-                        id="profilePhoto"
-                        type="text"
-                        value={formData.profilePhoto || ''}
-                        onChange={(e) => setFormData({ ...formData, profilePhoto: e.target.value })}
-                        className="form-input"
-                        placeholder="https://..."
-                        disabled={isSubmitting}
-                      />
-                    </div>
+                    <PhotoUpload
+                      value={formData.profilePhoto || ''}
+                      onChange={(profilePhoto) => setFormData((data) => ({ ...data, profilePhoto }))}
+                      disabled={isSubmitting}
+                    />
                   </section>
                   <section className="enroll-column">
                     <h3 className="enroll-column__title">Coach notes</h3>

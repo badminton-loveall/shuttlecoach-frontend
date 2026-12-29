@@ -11,6 +11,8 @@ vi.mock('../hooks/useDrills', () => ({ useDrills: () => ({ drills: [] }) }));
 vi.mock('./StudentCourses', () => ({ StudentCourses: () => <p>live line-up</p> }));
 vi.mock('../utils/apiClient', () => ({ default: { get: vi.fn(() => Promise.resolve({ data: [] })) } }));
 
+vi.mock('../utils/resizePhoto', () => ({ resizePhoto: vi.fn(() => Promise.resolve('data:image/jpeg;base64,abc')) }));
+
 const open = (studentId?: string) => {
   render(<EnrollStudentModal isOpen coaches={[]} studentId={studentId} onClose={() => {}} onSubmit={() => {}} />);
   fireEvent.click(screen.getByRole('button', { name: 'Training & Fees' }));
@@ -35,6 +37,17 @@ describe('courses in the student form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Health & Notes' }));
     expect(screen.getByLabelText(/emergency contact/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/coach feedback/i)).toBeInTheDocument();
+  });
+
+  it('takes an uploaded photo instead of a web address', async () => {
+    render(<EnrollStudentModal isOpen coaches={[]} onClose={() => {}} onSubmit={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Health & Notes' }));
+    const input = screen.getByLabelText(/profile photo/i);
+    expect(input).toHaveAttribute('type', 'file');
+
+    fireEvent.change(input, { target: { files: [new File(['x'], 'me.png', { type: 'image/png' })] } });
+
+    expect(await screen.findByAltText('Profile preview')).toHaveAttribute('src', 'data:image/jpeg;base64,abc');
   });
 
   it('shows an enrolled student their real line-up', () => {
