@@ -45,7 +45,6 @@ describe('courses in the student form', () => {
   it('takes an uploaded photo through the cropper', () => {
     URL.createObjectURL = vi.fn(() => 'blob:picked');
     render(<EnrollStudentModal isOpen coaches={[]} onClose={() => {}} onSubmit={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Health & Notes' }));
     const input = screen.getByLabelText(/profile photo/i);
     expect(input).toHaveAttribute('type', 'file');
 

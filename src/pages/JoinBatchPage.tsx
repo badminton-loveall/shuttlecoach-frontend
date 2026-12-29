@@ -11,10 +11,8 @@ import '../styles/pages.css';
  */
 
 interface InviteInfo {
-  batchName: string;
   centerName: string;
   centerLogoUrl: string | null;
-  slots: Array<{ dayOfWeek: string; startTime: string; durationHours: number }>;
 }
 
 interface FormState {
@@ -25,7 +23,6 @@ interface FormState {
   email: string;
   guardianName: string;
   guardianPhone: string;
-  skillLevel: string;
   medicalConditions: string;
   notes: string;
 }
@@ -43,7 +40,6 @@ const initialForm: FormState = {
   email: '',
   guardianName: '',
   guardianPhone: '',
-  skillLevel: 'Beginner',
   medicalConditions: '',
   notes: '',
 };
@@ -57,12 +53,6 @@ const ageFrom = (dob: string): number | null => {
   const m = now.getMonth() - birth.getMonth();
   if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
   return age;
-};
-
-const formatTime = (hhmm: string) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  const suffix = h >= 12 ? 'PM' : 'AM';
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${suffix}`;
 };
 
 export const JoinBatchPage: React.FC = () => {
@@ -123,7 +113,6 @@ export const JoinBatchPage: React.FC = () => {
         email: form.email.trim(),
         guardianName: isMinor ? form.guardianName.trim() : '',
         guardianPhone: isMinor ? form.guardianPhone.trim() : '',
-        skillLevel: form.skillLevel,
         medicalConditions: form.medicalConditions.trim(),
         notes: form.notes.trim(),
       });
@@ -183,18 +172,8 @@ export const JoinBatchPage: React.FC = () => {
                   style={{ height: 48, marginBottom: 'var(--space-md)' }}
                 />
               )}
-              <h1 className="reset-password-page__title">Join {invite.batchName}</h1>
-              <p className="reset-password-page__subtitle">
-                {invite.centerName}
-                {invite.slots.length > 0 && (
-                  <>
-                    <br />
-                    {invite.slots
-                      .map((s) => `${s.dayOfWeek} ${formatTime(s.startTime)} (${s.durationHours}h)`)
-                      .join(' · ')}
-                  </>
-                )}
-              </p>
+              <h1 className="reset-password-page__title">Join {invite.centerName}</h1>
+              <p className="reset-password-page__subtitle">Fill in your details to enroll.</p>
             </div>
 
             {isSuccess ? (
@@ -240,20 +219,30 @@ export const JoinBatchPage: React.FC = () => {
                   />
                 ), true)}
 
-                {field('gender', 'Gender', (
-                  <select
-                    id="join-gender"
-                    className={inputClass('gender')}
-                    value={form.gender}
-                    onChange={(e) => handleChange('gender', e.target.value)}
-                    disabled={isSubmitting}
-                  >
-                    <option value="">Select…</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                ), true)}
+                <div
+                  className="reset-password-page__form-group"
+                  role="radiogroup"
+                  aria-labelledby="join-gender-label"
+                >
+                  <span id="join-gender-label" className="label-base label-base--required">Gender</span>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-lg)', padding: 'var(--space-xs) 0' }}>
+                    {['Male', 'Female', 'Other'].map((option) => (
+                      <label key={option} style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                        <input
+                          type="radio"
+                          name="gender"
+                          value={option}
+                          checked={form.gender === option}
+                          onChange={() => handleChange('gender', option)}
+                          disabled={isSubmitting}
+                          style={{ accentColor: 'var(--color-primary)', width: 16, height: 16, margin: 0 }}
+                        />
+                        {option}
+                      </label>
+                    ))}
+                  </div>
+                  {errors.gender && <span className="error-text">{errors.gender}</span>}
+                </div>
 
                 {field('contactPhone', 'Phone number', (
                   <input
@@ -302,21 +291,6 @@ export const JoinBatchPage: React.FC = () => {
                     ), true)}
                   </>
                 )}
-
-                {field('skillLevel', 'Playing level', (
-                  <select
-                    id="join-skillLevel"
-                    className={inputClass('skillLevel')}
-                    value={form.skillLevel}
-                    onChange={(e) => handleChange('skillLevel', e.target.value)}
-                    disabled={isSubmitting}
-                  >
-                    <option value="Beginner">Beginner</option>
-                    <option value="Intermediate">Intermediate</option>
-                    <option value="Advanced">Advanced</option>
-                    <option value="Professional">Professional</option>
-                  </select>
-                ))}
 
                 {field('medicalConditions', 'Medical conditions (if any)', (
                   <input

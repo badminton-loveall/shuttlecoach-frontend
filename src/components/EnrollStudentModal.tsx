@@ -312,6 +312,12 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
                   <div className="enroll-columns">
                   <section className="enroll-column">
                     <h3 className="enroll-column__title">Personal</h3>
+                    <PhotoUpload
+                      value={formData.profilePhoto || ''}
+                      onChange={(profilePhoto) => setFormData((data) => ({ ...data, profilePhoto }))}
+                      disabled={isSubmitting}
+                      fallback={formData.fullName.split(' ').map((part) => part[0]).join('').toUpperCase().slice(0, 2)}
+                    />
                     <div className="form-group">
                       <label htmlFor="fullName" className="form-label">Full Name *</label>
                       <input
@@ -616,11 +622,6 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
                         disabled={isSubmitting}
                       />
                     </div>
-                    <PhotoUpload
-                      value={formData.profilePhoto || ''}
-                      onChange={(profilePhoto) => setFormData((data) => ({ ...data, profilePhoto }))}
-                      disabled={isSubmitting}
-                    />
                   </section>
                   <section className="enroll-column">
                     <h3 className="enroll-column__title">Coach notes</h3>
