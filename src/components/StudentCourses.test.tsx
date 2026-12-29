@@ -2,9 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { StudentCourses } from './StudentCourses';
 import apiClient from '../utils/apiClient';
-import { askConfirm } from '../utils/askConfirm';
 
-vi.mock('../utils/askConfirm', () => ({ askConfirm: vi.fn(() => Promise.resolve(true)) }));
 vi.mock('../hooks/useCourses', () => ({
   useCourses: () => ({
     courses: [
@@ -19,8 +17,8 @@ vi.mock('../utils/apiClient', () => ({
     get: vi.fn(() =>
       Promise.resolve({
         data: {
-          current: { courseId: 'c1', name: 'Toss', dayNumber: 1, totalDays: 9 },
-          queue: [{ courseId: 'c2', name: 'Jump', drills: ['Scissor jump'] }],
+          current: { courseId: 'c1', name: 'Toss', dayNumber: 2, totalDays: 2, days: [['Toss high'], ['Toss low']] },
+          queue: [{ courseId: 'c2', name: 'Jump', drills: ['Scissor jump'], days: [['Scissor jump']] }],
           fromBatch: false,
           past: [],
         },
@@ -44,14 +42,15 @@ const dragTo = (from: Element, slot: string) => {
 describe('StudentCourses', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('shows the running course, the next ones and the rest in the library', async () => {
+  it('runs the next course on from the current days', async () => {
     render(<StudentCourses studentId="s1" />);
 
-    expect(await screen.findByText('Day 1 of 9')).toBeInTheDocument();
-    expect(screen.getByText('Scissor jump')).toBeInTheDocument();
+    expect(await screen.findByText('Day 2 · Next class')).toBeInTheDocument();
+    expect(screen.getByText('Scissor jump').closest('[data-slot]')).toBeInTheDocument();
+    expect(screen.getByText('Day 3')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add Smash' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add Jump' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /start/i })).not.toBeInTheDocument();
   });
 
   it('adds, inserts by dragging, and removes', async () => {
@@ -68,14 +67,22 @@ describe('StudentCourses', () => {
     expect(apiClient.put).toHaveBeenLastCalledWith(url, { courseIds: [] });
   });
 
-  it('starts a course dropped on Now, after confirming', async () => {
+  it('never starts a course while one is running', async () => {
     render(<StudentCourses studentId="s1" />);
 
-    dragTo(await screen.findByText('Smash'), 'now');
+    dragTo(await screen.findByText('Smash'), '0');
+
+    expect(apiClient.post).not.toHaveBeenCalled();
+  });
+
+  it('begins today when nothing is running', async () => {
+    vi.mocked(apiClient.get).mockResolvedValueOnce({ data: { current: null, queue: [], fromBatch: false, past: [] } });
+    render(<StudentCourses studentId="s1" />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Smash' }));
 
     await waitFor(() =>
       expect(apiClient.post).toHaveBeenCalledWith('/practice/students/s1/start', expect.objectContaining({ courseId: 'c3' }))
     );
-    expect(askConfirm).toHaveBeenCalledWith('Toss is not finished. Start Smash today?');
   });
 });

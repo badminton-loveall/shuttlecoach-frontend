@@ -754,6 +754,12 @@
   max-width: 700px;
 }
 
+@media (min-width: 769px) {
+  .modal-content.modal-content--wide {
+    max-width: 1100px;
+  }
+}
+
 /* No dark-mode override needed: --surface-card / --border-default above are
    already theme-reactive. */
 

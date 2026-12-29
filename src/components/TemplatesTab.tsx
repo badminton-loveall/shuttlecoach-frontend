@@ -3,6 +3,7 @@ import apiClient from '../utils/apiClient';
 import TemplateFormModal from './TemplateFormModal';
 import BatchInviteLinkModal from './BatchInviteLinkModal';
 import BatchCoursesModal from './BatchCoursesModal';
+import BatchStudentsModal from './BatchStudentsModal';
 import '../styles/pages.css';
 import { AlertDialog } from './AlertDialog';
 
@@ -55,6 +56,8 @@ const TemplatesTab = forwardRef<TemplatesTabHandle, TemplatesTabProps>(({ readOn
   const [invitingTemplate, setInvitingTemplate] = useState<TemplateRecord | null>(null);
 
   const [planningTemplate, setPlanningTemplate] = useState<TemplateRecord | null>(null);
+
+  const [studentsTemplate, setStudentsTemplate] = useState<TemplateRecord | null>(null);
 
   // Delete confirmation state
   const [deletingTemplate, setDeletingTemplate] = useState<TemplateRecord | null>(null);
@@ -230,6 +233,13 @@ const TemplatesTab = forwardRef<TemplatesTabHandle, TemplatesTabProps>(({ readOn
                             Courses
                           </button>
                           <button
+                            onClick={() => setStudentsTemplate(template)}
+                            className="table-action-link table-action-link--info"
+                            aria-label={`Students in ${template.name}`}
+                          >
+                            Students
+                          </button>
+                          <button
                             onClick={() => setInvitingTemplate(template)}
                             className="table-action-link table-action-link--success"
                             aria-label={`Invite link for ${template.name}`}
@@ -283,6 +293,14 @@ const TemplatesTab = forwardRef<TemplatesTabHandle, TemplatesTabProps>(({ readOn
           key={planningTemplate.id}
           batch={planningTemplate}
           onClose={() => setPlanningTemplate(null)}
+        />
+      )}
+
+      {studentsTemplate && (
+        <BatchStudentsModal
+          key={studentsTemplate.id}
+          batch={studentsTemplate}
+          onClose={() => setStudentsTemplate(null)}
         />
       )}
 

@@ -5,7 +5,7 @@ interface ModalProps {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
-  size?: 'small' | 'large';
+  size?: 'small' | 'large' | 'wide';
 }
 
 /** The dialog that add and edit forms open in. */
@@ -18,7 +18,7 @@ export const Modal: React.FC<ModalProps> = ({ title, onClose, children, size }) 
 
   return createPortal(
     <div className="modal-overlay">
-      <div className={`modal-content${size ? ` modal-content--${size}` : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`modal-content${size ? ` modal-content--${size}` : ''}${size === 'wide' ? ' modal-content--large' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-header">
           <h2 className="modal-title">{title}</h2>
           <button type="button" className="modal-close-btn" aria-label="Close" onClick={onClose}>✕</button>
