@@ -72,7 +72,7 @@ const mockFee = {
 };
 
 const mockCalendarEntry = {
-  date: new Date().toISOString().slice(0, 10),
+  date: new Date().toLocaleDateString('en-CA'),
   dayOfWeek: 'MON',
   startTime: '06:00',
   endTime: '07:00',
@@ -148,75 +148,37 @@ describe('StudentDashboard', () => {
     sessionStorage.clear();
   });
 
-  describe('Profile and Batch Info', () => {
-    it('should display the student name and batch/coach info from the API', async () => {
+  describe('Dashboard content', () => {
+    it('greets the student by name', async () => {
       renderWithAuth(<StudentDashboard />);
 
-      await waitFor(() => {
-        expect(screen.getByText(/Welcome back, Arjun Verma/i)).toBeInTheDocument();
-      });
-
-      expect(screen.getAllByText('Morning Beginners').length).toBeGreaterThan(0);
-      expect(screen.getByText(/Coach: Coach Kumar/i)).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'Hello Arjun Verma' })).toBeInTheDocument();
     });
-  });
 
-  describe('Up Next Session', () => {
-    it('should display the next session with focus area and drills', async () => {
+    it('shows the next session date, time and drills', async () => {
       renderWithAuth(<StudentDashboard />);
 
-      await waitFor(() => {
-        expect(screen.getByText('Up Next')).toBeInTheDocument();
-      });
-
-      await waitFor(() => {
-        expect(screen.getByText('Footwork Fundamentals')).toBeInTheDocument();
-      });
-
+      expect(await screen.findByText('6:00 AM - 7:00 AM')).toBeInTheDocument();
+      expect(screen.getByText('Today')).toBeInTheDocument();
+      expect(screen.getByText('Footwork Fundamentals')).toBeInTheDocument();
       expect(screen.getByText('Grip Practice')).toBeInTheDocument();
       expect(screen.getByText('Court Movement Patterns')).toBeInTheDocument();
     });
-  });
 
-  describe('Coach Notes Section', () => {
-    it("should display a Coach's Notes section", async () => {
+    it('shows the latest skill assessment', async () => {
       renderWithAuth(<StudentDashboard />);
 
-      await waitFor(() => {
-        expect(screen.getByText("Coach's Notes")).toBeInTheDocument();
-      });
+      expect(await screen.findByText('Latest Skill Assessment')).toBeInTheDocument();
+      expect(await screen.findByText(/Recorded on/)).toBeInTheDocument();
     });
-  });
 
-  describe('Fee History Display', () => {
-    it('should display fee history alongside outstanding balance', async () => {
+    it('leaves everything else to the menu pages', async () => {
       renderWithAuth(<StudentDashboard />);
 
-      await waitFor(() => {
-        expect(screen.getByText('Fee History')).toBeInTheDocument();
-      });
-
-      expect(screen.getByText('Outstanding Balance')).toBeInTheDocument();
-    });
-  });
-
-  describe('Read-Only Display', () => {
-    it('should not display any edit controls', async () => {
-      renderWithAuth(<StudentDashboard />);
-
-      await waitFor(() => {
-        expect(screen.getByText('Fee History')).toBeInTheDocument();
-      });
-
-      const buttons = screen.queryAllByRole('button');
-      const editButtons = buttons.filter(
-        (btn) =>
-          btn.textContent?.toLowerCase().includes('edit') ||
-          btn.textContent?.toLowerCase().includes('save') ||
-          btn.textContent?.toLowerCase().includes('update')
-      );
-
-      expect(editButtons.length).toBe(0);
+      await screen.findByText('Latest Skill Assessment');
+      for (const text of ['Fee History', 'Outstanding Balance', "Coach's Notes", 'Request Leave', 'Strengths']) {
+        expect(screen.queryByText(text)).not.toBeInTheDocument();
+      }
     });
   });
 });

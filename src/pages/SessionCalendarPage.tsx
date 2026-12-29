@@ -19,6 +19,7 @@ import { CoachDayDetailPanel } from '../components/CoachDayDetailPanel';
 import type { CoachBatchEntry } from '../components/CoachDayDetailPanel';
 import { buildGridDays, buildEntriesMap, getToday } from '../components/StudentScheduleCalendar/calendarUtils';
 import { assignBatchColors } from '../utils/batchColors';
+import { StudentBatchPanel } from '../components/StudentBatchPanel';
 import { useAuth } from '../contexts/AuthContext';
 import { useStudent } from '../hooks/useStudent';
 import { useSessionCalendar } from '../hooks/useSessionSchedule';
@@ -182,6 +183,8 @@ const SessionCalendarPage: React.FC = () => {
           {!isCoach ? (
             /* Student view — same white-card calendar used on a coach's view of this
                student's profile, so highlighting and layout stay identical everywhere. */
+            <>
+            {student && <StudentBatchPanel student={student} />}
             <div className="card">
               <h2 className="text-h3" style={{ marginBottom: 'var(--space-lg)', marginTop: 0 }}>
                 Schedule
@@ -200,6 +203,7 @@ const SessionCalendarPage: React.FC = () => {
                 </p>
               )}
             </div>
+            </>
           ) : (
             <>
               {/* Error State */}

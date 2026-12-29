@@ -3062,3 +3062,17 @@
     align-items: center;
   }
 }
+
+/* My Profile: account and password cards, side by side only when there is room */
+.profile-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 767px) {
+  .profile-top-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -9,6 +9,7 @@ import { formatDate } from '../utils/formatters';
 import { resolveAttributionName } from '../utils/displayName';
 import { usePracticeHistory } from '../hooks/usePracticeHistory';
 import { GrowthCharts } from '../components/GrowthCharts';
+import { StudentTrainingSummary } from '../components/StudentTrainingSummary';
 
 /**
  * MyProgressPage
@@ -100,6 +101,8 @@ export const MyProgressPage: React.FC = () => {
               </p>
             </div>
           </div>
+
+          <StudentTrainingSummary student={student} lastAssessedAt={mostRecentAssessment?.recordedAt} />
 
           {/* Growth from day-by-day practice; skills and drills only, no course names */}
           {practiceError ? (

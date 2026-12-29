@@ -96,7 +96,7 @@ describe('StudentDashboard - Bug Condition: Stale Data for API-created students'
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Welcome back, API Created Student/i)).toBeInTheDocument();
+      expect(screen.getByText(/Hello API Created Student/i)).toBeInTheDocument();
     });
 
     const unableToLoadMessage = screen.queryByText('Unable to load student data');

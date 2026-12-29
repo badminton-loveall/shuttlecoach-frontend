@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import apiClient from '../utils/apiClient';
 import DashboardLayout from '../components/DashboardLayout';
 import ThemeToggle from '../components/ThemeToggle';
+import { StudentProfileDetails } from '../components/StudentProfileDetails';
 import '../styles/pages.css';
 import { AlertDialog } from '../components/AlertDialog';
 
@@ -138,7 +139,7 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           {/* Two-column layout: Profile + Security side by side on desktop */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.5fr)', gap: '1.25rem', alignItems: 'start' }}>
+          <div className="profile-top-grid">
             {/* Profile Info Card — compact */}
             <div className="card" style={{ padding: '1.25rem' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', textAlign: 'center' }}>
@@ -174,14 +175,14 @@ export const ProfilePage: React.FC = () => {
               </div>
 
               <div style={{ marginTop: '1rem', borderTop: '1px solid var(--border-default)', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--font-sm)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', fontSize: 'var(--font-sm)' }}>
                   <span style={{ color: 'var(--text-tertiary)' }}>Username</span>
-                  <span style={{ color: 'var(--text-primary)', fontWeight: 'var(--weight-medium)' }}>{user.username}</span>
+                  <span style={{ color: 'var(--text-primary)', fontWeight: 'var(--weight-medium)', minWidth: 0, overflowWrap: 'anywhere', textAlign: 'right' }}>{user.username}</span>
                 </div>
                 {user.email && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--font-sm)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', fontSize: 'var(--font-sm)' }}>
                     <span style={{ color: 'var(--text-tertiary)' }}>Email</span>
-                    <span style={{ color: 'var(--text-primary)', fontWeight: 'var(--weight-medium)' }}>{user.email}</span>
+                    <span style={{ color: 'var(--text-primary)', fontWeight: 'var(--weight-medium)', minWidth: 0, overflowWrap: 'anywhere', textAlign: 'right' }}>{user.email}</span>
                   </div>
                 )}
               </div>
@@ -283,6 +284,8 @@ export const ProfilePage: React.FC = () => {
               </form>
             </div>
           </div>
+
+          {role === 'STUDENT' && <StudentProfileDetails user={user} />}
 
           {/* Appearance */}
           <div className="card" style={{ padding: '1.25rem' }}>
