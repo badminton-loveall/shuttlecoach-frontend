@@ -6,6 +6,9 @@ import WaiveFeeModal from '../components/WaiveFeeModal';
 import CreateFeeModal, { type CreateFeeFormData } from '../components/CreateFeeModal';
 import EditFeeModal, { type EditFeeFormData } from '../components/EditFeeModal';
 import DeleteConfirmDialog from '../components/DeleteConfirmDialog';
+import ConfirmDialog from '../components/ConfirmDialog';
+import AlertDialog from '../components/AlertDialog';
+import { useAuth } from '../contexts/AuthContext';
 import StatCard from '../components/StatCard';
 import CollapsibleFilterPanel from '../components/CollapsibleFilterPanel';
 import { computeAllFeeStatuses } from '../utils/feeUtils';
@@ -29,6 +32,12 @@ export const FeesPage: React.FC = () => {
   const { hasAccess: hasAccountingAccess, subscription: accountingSub, refetch: refetchAccountingAccess } =
     useAccountingAccess();
 
+  const { role, memberships, activeCenterId } = useAuth();
+  // Typed to confirm a start-fresh reset, so it is clear which center is being cleared
+  const centerName = memberships?.find((m) => m.centerId === activeCenterId)?.centerName?.trim() || 'DELETE';
+
+  const [isStartFreshOpen, setIsStartFreshOpen] = useState(false);
+  const [startFreshResult, setStartFreshResult] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
   const [selectedStatuses, setSelectedStatuses] = useState<FeeStatus[]>(['PAID', 'PENDING', 'OVERDUE', 'WAIVED']);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('');
@@ -222,6 +231,19 @@ export const FeesPage: React.FC = () => {
     handleCloseDeleteDialog();
   };
 
+  const paidTotal = fees.filter((fee) => fee.status === 'PAID').reduce((sum, fee) => sum + fee.amount, 0);
+
+  const handleStartFresh = async () => {
+    setIsStartFreshOpen(false);
+    try {
+      const response = await apiClient.post<{ deletedFees: number }>('/fees/start-fresh');
+      await refetchFees();
+      setStartFreshResult({ message: `Fee records deleted: ${response.data.deletedFees}`, tone: 'success' });
+    } catch {
+      setStartFreshResult({ message: 'Could not delete the fee records. Please try again.', tone: 'error' });
+    }
+  };
+
   // Get selected fee details for modal
   const selectedFee = selectedFeeId ? fees.find((fee) => fee.id === selectedFeeId) ?? null : null;
   const selectedStudent = selectedFee
@@ -272,6 +294,11 @@ export const FeesPage: React.FC = () => {
                     </div>
                   </div>
                 </CollapsibleFilterPanel>
+                {role === 'HEAD_COACH' && fees.length > 0 && (
+                  <button type="button" onClick={() => setIsStartFreshOpen(true)} className="btn btn-secondary">
+                    Start Fresh
+                  </button>
+                )}
                 <button
                   onClick={() => setIsCreateFeeModalOpen(true)}
                   className="btn-create-fee"
@@ -373,6 +400,21 @@ export const FeesPage: React.FC = () => {
           )}
           </>
           )}
+
+          <ConfirmDialog
+            isOpen={isStartFreshOpen}
+            title="Start fresh?"
+            message={`This permanently deletes all ${fees.length} fee records for every student in your center, including ${formatCurrency(paidTotal)} already paid and its income entries in the ledger. It cannot be undone. Billing starts again next month.`}
+            confirmLabel="Delete all fees"
+            requireText={centerName}
+            onConfirm={handleStartFresh}
+            onCancel={() => setIsStartFreshOpen(false)}
+          />
+          <AlertDialog
+            message={startFreshResult?.message}
+            tone={startFreshResult?.tone}
+            onClose={() => setStartFreshResult(null)}
+          />
 
           {/* Mark Paid Modal */}
           <MarkPaidModal

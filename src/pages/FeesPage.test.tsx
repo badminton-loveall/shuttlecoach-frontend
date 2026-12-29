@@ -5,10 +5,11 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from '../contexts/AuthContext';
 import FeesPage from './FeesPage';
+import apiClient from '../utils/apiClient';
 
 // Mock apiClient to prevent network calls
 vi.mock('../utils/apiClient', () => ({
@@ -19,6 +20,11 @@ vi.mock('../utils/apiClient', () => ({
     delete: vi.fn(() => Promise.resolve({ data: {} })),
     interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } },
   },
+}));
+
+// The center has an active Accounting Section
+vi.mock('../hooks/useAccountingAccess', () => ({
+  useAccountingAccess: () => ({ hasAccess: true, subscription: null, refetch: vi.fn() }),
 }));
 
 // Mock AuthContext
@@ -140,6 +146,22 @@ describe('FeesPage - Overdue Fee Auto-Detection', () => {
       // Check that pending badge has semantic pending class
       expect(pendingBadges[0].className).toContain('table-badge--pending');
     });
+  });
+
+  it('deletes all fees only after the head coach confirms', async () => {
+    const post = vi.fn().mockResolvedValue({ data: { deletedFees: 5 } });
+    (apiClient as unknown as { post: typeof post }).post = post;
+    renderFeesPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Start Fresh' }));
+    expect(post).not.toHaveBeenCalled();
+    const confirm = screen.getByRole('button', { name: 'Delete all fees' });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Type "DELETE" to confirm'), { target: { value: 'DELETE' } });
+    fireEvent.click(confirm);
+
+    expect(await screen.findByText('Fee records deleted: 5')).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith('/fees/start-fresh');
   });
 
   it('should calculate outstanding balance including overdue fees', async () => {
