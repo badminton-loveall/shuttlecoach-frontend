@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import StudentListTable from '../components/StudentListTable';
+import { StudentsByBatch } from '../components/StudentsByBatch';
 import EnrollStudentModal, { type EnrollStudentFormData } from '../components/EnrollStudentModal';
 import CollapsibleFilterPanel from '../components/CollapsibleFilterPanel';
 import CoachListTable from '../components/CoachListTable';
@@ -32,11 +33,13 @@ export const StudentsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
   const [filters, setFilters] = useState({ batch: '', skillLevel: '', coach: '' });
+  const [view, setView] = useState<'list' | 'batch'>('batch');
 
   const { students, loading, error, createStudent, refetch } = useStudents({
     batch: filters.batch || undefined,
     coach: filters.coach || undefined,
     search: searchTerm || undefined,
+    limit: 1000, // both views list everyone; the API would otherwise stop at 20
   });
 
   const { status: capacity, refetch: refetchCapacity } = useCapacityStatus();
@@ -212,6 +215,28 @@ export const StudentsPage: React.FC = () => {
             </div>
           )}
 
+          <div role="group" aria-label="View students" style={{ display: 'flex', gap: 'var(--space-xs)', marginBottom: 'var(--space-sm)' }}>
+            {([
+              ['batch', 'View by batch', 'M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01'],
+              ['list', 'View as list', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
+            ] as const).map(([id, label, icon]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={view === id}
+                className={`btn ${view === id ? 'btn-primary' : 'btn-secondary'}`}
+                style={{ width: 'auto', padding: '8px 10px' }}
+                aria-label={label}
+                title={label}
+                onClick={() => setView(id)}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={icon} />
+                </svg>
+              </button>
+            ))}
+          </div>
+
           {loading ? (
             <div className="card" style={{ padding: 'var(--space-xl)' }}>
               <div className="animate-pulse flex flex-col" style={{ gap: 'var(--space-md)' }}>
@@ -220,6 +245,12 @@ export const StudentsPage: React.FC = () => {
                 <div className="h-4 rounded w-5/6" style={{ backgroundColor: 'var(--border-default)' }} />
               </div>
             </div>
+          ) : view === 'batch' ? (
+            <StudentsByBatch
+              students={filteredStudents}
+              getBatchName={getBatchName}
+              onStudentClick={(id) => navigate(`/student/${id}`)}
+            />
           ) : (
             <StudentListTable
               students={filteredStudents}

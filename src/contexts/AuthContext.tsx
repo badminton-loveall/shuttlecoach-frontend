@@ -278,6 +278,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   /**
    * Logout function - clears authentication state
    */
+  /** Keeps the signed-in user's photo current after it is changed. */
+  const setPhoto = useCallback((profilePhoto: string): void => {
+    setUser((current) => {
+      if (!current || current.profilePhoto === profilePhoto) return current;
+      const next = { ...current, profilePhoto };
+      localStorage.setItem('auth_user', JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
   const logout = (): void => {
     setUser(null);
     setMemberships([]);
@@ -304,6 +314,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const value: AuthContextInterface = {
     user,
+    setPhoto,
     role,
     centerId,
     canAccessFees,

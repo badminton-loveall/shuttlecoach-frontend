@@ -224,6 +224,11 @@ export const TopNav: React.FC = () => {
   };
 
   const initials = user?.name ? getInitials(user.name) : 'U';
+  const avatar = user?.profilePhoto ? (
+    <img className="topnav__user-avatar" src={user.profilePhoto} alt="" style={{ objectFit: 'cover' }} />
+  ) : (
+    <div className="topnav__user-avatar">{initials}</div>
+  );
 
   const toggleDropdown = (label: string) => {
     setOpenDropdown((prev) => (prev === label ? null : label));
@@ -336,7 +341,7 @@ export const TopNav: React.FC = () => {
               aria-haspopup="true"
               title="Profile menu"
             >
-              <div className="topnav__user-avatar">{initials}</div>
+              {avatar}
             </button>
 
             {isProfileOpen && (
@@ -409,7 +414,7 @@ export const TopNav: React.FC = () => {
           <div className="topnav__drawer">
             {/* User info at top of drawer */}
             <div className="topnav__drawer-user">
-              <div className="topnav__user-avatar">{initials}</div>
+              {avatar}
               <div className="topnav__drawer-user-info">
                 <span className="topnav__drawer-user-name">{user?.name || 'User'}</span>
                 <span className="topnav__drawer-user-role">{role?.replace('_', ' ') || 'Guest'}</span>

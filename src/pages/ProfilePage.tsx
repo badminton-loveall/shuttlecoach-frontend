@@ -4,6 +4,7 @@ import apiClient from '../utils/apiClient';
 import DashboardLayout from '../components/DashboardLayout';
 import ThemeToggle from '../components/ThemeToggle';
 import { StudentProfileDetails } from '../components/StudentProfileDetails';
+import { StudentPhoto } from '../components/StudentPhoto';
 import '../styles/pages.css';
 import { AlertDialog } from '../components/AlertDialog';
 
@@ -143,7 +144,9 @@ export const ProfilePage: React.FC = () => {
             {/* Profile Info Card — compact */}
             <div className="card" style={{ padding: '1.25rem' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', textAlign: 'center' }}>
-                {user.profilePhoto ? (
+                {role === 'STUDENT' ? (
+                  <StudentPhoto studentId={user.id} initials={getInitials(user.name)} />
+                ) : user.profilePhoto ? (
                   <img
                     src={user.profilePhoto}
                     alt={`${user.name}'s profile photo`}

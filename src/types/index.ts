@@ -28,6 +28,8 @@ export interface User {
 }
 
 export interface AuthContext {
+  /** Updates the signed-in user's photo. */
+  setPhoto: (profilePhoto: string) => void;
   user: User | null;
   role: UserRole | null;
   centerId: string | null; // null for ADMIN users

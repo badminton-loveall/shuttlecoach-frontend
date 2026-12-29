@@ -11,7 +11,10 @@ vi.mock('../hooks/useDrills', () => ({ useDrills: () => ({ drills: [] }) }));
 vi.mock('./StudentCourses', () => ({ StudentCourses: () => <p>live line-up</p> }));
 vi.mock('../utils/apiClient', () => ({ default: { get: vi.fn(() => Promise.resolve({ data: [] })) } }));
 
-vi.mock('../utils/resizePhoto', () => ({ resizePhoto: vi.fn(() => Promise.resolve('data:image/jpeg;base64,abc')) }));
+vi.mock('../utils/cropPhoto', async (original) => ({
+  ...(await original<typeof import('../utils/cropPhoto')>()),
+  renderCrop: vi.fn(() => 'data:image/jpeg;base64,abc'),
+}));
 
 const open = (studentId?: string) => {
   render(<EnrollStudentModal isOpen coaches={[]} studentId={studentId} onClose={() => {}} onSubmit={() => {}} />);
@@ -39,7 +42,8 @@ describe('courses in the student form', () => {
     expect(screen.getByLabelText(/coach feedback/i)).toBeInTheDocument();
   });
 
-  it('takes an uploaded photo instead of a web address', async () => {
+  it('takes an uploaded photo through the cropper', () => {
+    URL.createObjectURL = vi.fn(() => 'blob:picked');
     render(<EnrollStudentModal isOpen coaches={[]} onClose={() => {}} onSubmit={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Health & Notes' }));
     const input = screen.getByLabelText(/profile photo/i);
@@ -47,7 +51,13 @@ describe('courses in the student form', () => {
 
     fireEvent.change(input, { target: { files: [new File(['x'], 'me.png', { type: 'image/png' })] } });
 
-    expect(await screen.findByAltText('Profile preview')).toHaveAttribute('src', 'data:image/jpeg;base64,abc');
+    const picture = screen.getByAltText('Being cropped');
+    Object.defineProperty(picture, 'naturalWidth', { value: 800 });
+    Object.defineProperty(picture, 'naturalHeight', { value: 600 });
+    fireEvent.load(picture);
+    fireEvent.click(screen.getByRole('button', { name: 'Use photo' }));
+
+    expect(screen.getByAltText('Profile preview')).toHaveAttribute('src', 'data:image/jpeg;base64,abc');
   });
 
   it('shows an enrolled student their real line-up', () => {

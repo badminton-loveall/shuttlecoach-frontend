@@ -1,0 +1,55 @@
+.photo-badge {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.photo-badge__picture {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: var(--on-primary);
+  font-weight: var(--weight-bold);
+}
+
+.photo-badge__pencil {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+}
+
+/* The file input is only reached through the badge, but stays usable from the keyboard */
+.photo-badge__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.photo-badge__input:focus-visible + .photo-badge {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.photo-badge__input:disabled + .photo-badge {
+  opacity: 0.6;
+  cursor: default;
+}
