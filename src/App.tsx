@@ -36,6 +36,7 @@ import LedgerPage from './pages/LedgerPage';
 import TrainingAnalyticsPage from './pages/TrainingAnalyticsPage';
 import SessionCalendarPage from './pages/SessionCalendarPage';
 import BatchSchedulePage from './pages/BatchSchedulePage';
+import HolidayCalendarPage from './pages/HolidayCalendarPage';
 import AdminLayout from './layouts/AdminLayout';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import CentersListPage from './pages/admin/CentersListPage';
@@ -283,6 +284,16 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['HEAD_COACH', 'ASSISTANT_COACH']}>
                 <TrainingAnalyticsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Holiday calendar (days without class) */}
+          <Route
+            path="/holidays"
+            element={
+              <ProtectedRoute allowedRoles={['HEAD_COACH', 'ASSISTANT_COACH']}>
+                <HolidayCalendarPage />
               </ProtectedRoute>
             }
           />

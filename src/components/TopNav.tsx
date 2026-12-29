@@ -64,6 +64,7 @@ const COACH_NAV: NavEntry[] = [
       { label: 'Batch', path: '/batch-timings' },
       { label: 'Curriculum', path: '/courses' },
       { label: 'Drills', path: '/drills' },
+      { label: 'Holidays', path: '/holidays' },
     ],
   },
   {

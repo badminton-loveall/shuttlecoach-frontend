@@ -10,6 +10,7 @@ interface CalendarGridProps {
   today: string;
   onDayClick: (date: string) => void;
   skillLevel?: SkillLevel;
+  holidaysByDate?: Map<string, string>;
   batchColorsByDate?: Map<string, Array<{ batchId: string; batchName: string; color: string }>>;
 }
 
@@ -23,6 +24,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   onDayClick,
   skillLevel,
   batchColorsByDate,
+  holidaysByDate,
 }) => {
   return (
     <div className="calendar-grid">
@@ -44,6 +46,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
           onClick={() => onDayClick(day.date)}
           skillLevel={skillLevel}
           batchColors={batchColorsByDate?.get(day.date)}
+          holiday={holidaysByDate?.get(day.date)}
           entries={entriesByDate.get(day.date)}
         />
       ))}

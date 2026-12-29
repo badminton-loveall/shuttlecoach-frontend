@@ -7,7 +7,7 @@ import type {
 } from '../types';
 import { useMarkAttendance, type MarkAttendanceEntry } from '../hooks/useAttendance';
 import { AlertDialog } from './AlertDialog';
-
+import { holidayNamesByDate, useHolidays } from '../hooks/useHolidays';
 /**
  * AttendanceMarker Component
  * Renders a batch student list with Present/Absent/Late toggle buttons.
@@ -58,6 +58,8 @@ export const AttendanceMarker: React.FC<AttendanceMarkerProps> = ({
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
   const { markAttendance, loading: submitting, error: submitError, reset } = useMarkAttendance();
+
+  const { holidays } = useHolidays(sessionDate, sessionDate);
 
   // Filter students for the selected batch
   const batchStudents = useMemo(
@@ -215,6 +217,12 @@ export const AttendanceMarker: React.FC<AttendanceMarkerProps> = ({
           />
         </div>
       </div>
+
+      {holidays.length > 0 && (
+        <p role="status" className="text-sm" style={{ color: 'var(--color-danger)' }}>
+          Holiday: {[...holidayNamesByDate(holidays).values()].join(', ')}. Mark attendance only if a class was held.
+        </p>
+      )}
 
       {/* Quick Actions */}
       {selectedBatchId && batchStudents.length > 0 && (

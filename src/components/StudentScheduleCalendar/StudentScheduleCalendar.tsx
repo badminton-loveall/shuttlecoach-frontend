@@ -11,6 +11,7 @@ import MonthNavigator from './MonthNavigator';
 import CalendarGrid from './CalendarGrid';
 import DetailPanel from './DetailPanel';
 import apiClient from '../../utils/apiClient';
+import { holidayNamesByDate, useHolidays } from '../../hooks/useHolidays';
 import './StudentScheduleCalendar.css';
 import type { SkillLevel } from '../../types';
 
@@ -104,6 +105,9 @@ export default function StudentScheduleCalendar({
 
   const today = useMemo(() => getToday(), []);
 
+  const { holidays } = useHolidays(startDate, endDate, studentId);
+  const holidaysByDate = useMemo(() => holidayNamesByDate(holidays), [holidays]);
+
   // Month navigation handlers
   const handlePrev = useCallback(() => {
     userNavigated.current = true;
@@ -185,7 +189,18 @@ export default function StudentScheduleCalendar({
             today={today}
             onDayClick={handleDayClick}
             skillLevel={skillLevel}
+            holidaysByDate={holidaysByDate}
           />
+
+          {holidaysByDate.size > 0 && (
+            <ul className="mt-3 text-sm" aria-label="Holidays this month" style={{ color: 'var(--color-danger)' }}>
+              {[...holidaysByDate].map(([date, label]) => (
+                <li key={date}>
+                  {new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}: {label}
+                </li>
+              ))}
+            </ul>
+          )}
 
           {!hasSessionsThisMonth && (
             <p className="pt-2 student-schedule-calendar__no-sessions mt-4">

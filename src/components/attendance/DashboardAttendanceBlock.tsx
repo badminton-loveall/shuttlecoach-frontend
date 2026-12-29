@@ -3,6 +3,7 @@ import { getTodaySessions } from '../../utils/attendanceBlockUtils';
 import { useSessionDrillDown } from '../../hooks/useSessionDrillDown';
 import { BatchAttendanceSection } from './BatchAttendanceSection';
 import { StudentDrillDrawer } from '../StudentDrillDrawer';
+import { holidayNamesByDate, useHolidays } from '../../hooks/useHolidays';
 import type { CalendarEntry } from '../../types';
 
 /* ============================================================================
@@ -51,6 +52,9 @@ export const DashboardAttendanceBlock: React.FC<DashboardAttendanceBlockProps> =
   // one lags a day behind from midnight until 5:30am local.
   const todayDateStr = useMemo(() => formatDateString(new Date()), []);
 
+  const { holidays } = useHolidays(todayDateStr, todayDateStr);
+  const holidayToday = holidayNamesByDate(holidays).get(todayDateStr);
+
   // ─── Session drill-down state (for student drill drawer) ─────────────────────
   const {
     selectedStudent,
@@ -65,6 +69,12 @@ export const DashboardAttendanceBlock: React.FC<DashboardAttendanceBlockProps> =
     <div style={wrapperStyle}>
       {/* Header */}
       <h2 style={titleStyle}>Today&apos;s Attendance</h2>
+
+      {holidayToday && (
+        <p role="status" style={{ ...emptyTextStyle, color: 'var(--color-danger)' }}>
+          Holiday today: {holidayToday}
+        </p>
+      )}
 
       {/* Loading skeleton */}
       {calendarLoading && <LoadingSkeleton />}

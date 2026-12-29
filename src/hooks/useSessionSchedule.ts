@@ -222,6 +222,17 @@ function extractCurriculumDrills(session: TemplateSession): string[] {
   return curriculumDrills;
 }
 
+const CALENDAR_CACHE_PREFIX = 'sc_session_calendar_';
+/** Short, so a holiday declared elsewhere shows up soon. */
+const CALENDAR_CACHE_MS = 5 * 60 * 1000;
+
+/** Call after anything that changes which days have classes. */
+export function clearSessionCalendarCache(): void {
+  Object.keys(sessionStorage)
+    .filter((key) => key.startsWith(CALENDAR_CACHE_PREFIX))
+    .forEach((key) => sessionStorage.removeItem(key));
+}
+
 /**
  * Hook to fetch calendar entries with mapped curriculum drills for a date range.
  * Merges both legacy entries and template-based sessions into a unified CalendarEntry array.
@@ -242,7 +253,7 @@ export function useSessionCalendar(filters?: SessionCalendarFilters) {
       return;
     }
 
-    const cacheKey = `sc_session_calendar_${filters.startDate}_${filters.endDate}_${filters.batchId || ''}_${filters.studentId || ''}`;
+    const cacheKey = `${CALENDAR_CACHE_PREFIX}${filters.startDate}_${filters.endDate}_${filters.batchId || ''}_${filters.studentId || ''}`;
 
     // Try cache first (unless bypassing)
     // A student's schedule moves with attendance and enrollment, so never cache it.
@@ -251,7 +262,7 @@ export function useSessionCalendar(filters?: SessionCalendarFilters) {
         const raw = sessionStorage.getItem(cacheKey);
         if (raw) {
           const cached = JSON.parse(raw);
-          if (cached.dateKey === new Date().toISOString().slice(0, 10) && cached.data && cached.data.length > 0) {
+          if (cached.dateKey === new Date().toISOString().slice(0, 10) && cached.data && cached.data.length > 0 && Date.now() - cached.timestamp < CALENDAR_CACHE_MS) {
             setEntries(cached.data);
             setLoading(false);
             return;

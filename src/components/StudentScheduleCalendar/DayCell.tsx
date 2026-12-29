@@ -12,6 +12,7 @@ interface DayCellProps {
   skillLevel?: SkillLevel;
   batchColors?: Array<{ batchId: string; batchName: string; color: string }>;
   entries?: CalendarEntry[];
+  holiday?: string;
 }
 
 const DayCell: React.FC<DayCellProps> = ({
@@ -23,6 +24,7 @@ const DayCell: React.FC<DayCellProps> = ({
   skillLevel,
   batchColors,
   entries,
+  holiday,
 }) => {
   const [showTooltip, setShowTooltip] = useState(false);
 
@@ -44,6 +46,10 @@ const DayCell: React.FC<DayCellProps> = ({
     }
   }
 
+  if (holiday && day.isCurrentMonth) {
+    classNames.push('day-cell--holiday');
+  }
+
   if (isSelected) {
     classNames.push('day-cell--selected');
   }
@@ -58,6 +64,7 @@ const DayCell: React.FC<DayCellProps> = ({
     <div
       className={classNames.join(' ')}
       onClick={handleClick}
+      title={holiday ? `Holiday: ${holiday}` : undefined}
       onMouseEnter={() => hasEntries && setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
     >

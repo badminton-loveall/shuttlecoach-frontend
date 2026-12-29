@@ -10,6 +10,7 @@
  */
 
 import React, { useState, useMemo, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import CalendarGrid from '../components/StudentScheduleCalendar/CalendarGrid';
 import MonthNavigator from '../components/StudentScheduleCalendar/MonthNavigator';
@@ -17,12 +18,13 @@ import { StudentScheduleCalendar } from '../components/StudentScheduleCalendar';
 import { BatchColorLegend } from '../components/BatchColorLegend';
 import { CoachDayDetailPanel } from '../components/CoachDayDetailPanel';
 import type { CoachBatchEntry } from '../components/CoachDayDetailPanel';
-import { buildGridDays, buildEntriesMap, getToday } from '../components/StudentScheduleCalendar/calendarUtils';
+import { buildGridDays, buildEntriesMap, getMonthDateRange, getToday } from '../components/StudentScheduleCalendar/calendarUtils';
 import { assignBatchColors } from '../utils/batchColors';
 import { StudentBatchPanel } from '../components/StudentBatchPanel';
 import { useAuth } from '../contexts/AuthContext';
 import { useStudent } from '../hooks/useStudent';
 import { useSessionCalendar } from '../hooks/useSessionSchedule';
+import { holidayNamesByDate, useHolidays } from '../hooks/useHolidays';
 import type { CalendarEntry } from '../types';
 
 /**
@@ -83,6 +85,10 @@ const SessionCalendarPage: React.FC = () => {
       return prev + 1;
     });
   }, []);
+
+  const monthRange = getMonthDateRange(viewedYear, viewedMonth);
+  const { holidays } = useHolidays(monthRange.startDate, monthRange.endDate);
+  const holidaysByDate = useMemo(() => holidayNamesByDate(holidays), [holidays]);
 
   // Build grid days for the current viewed month
   const gridDays = useMemo(() => buildGridDays(viewedYear, viewedMonth), [viewedYear, viewedMonth]);
@@ -272,7 +278,11 @@ const SessionCalendarPage: React.FC = () => {
                       today={today}
                       onDayClick={handleDayClick}
                       batchColorsByDate={batchColorsByDate}
+                      holidaysByDate={holidaysByDate}
                     />
+                    <Link to="/holidays" className="text-action inline-block mt-3">
+                      Manage holidays
+                    </Link>
                   </div>
 
                   {/* Coach Day Detail Panel (Req 3.1, 3.2, 3.3, 4.1) */}

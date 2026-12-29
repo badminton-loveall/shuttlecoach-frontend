@@ -444,3 +444,10 @@
     font-size: 13px;
   }
 }
+
+/* Holidays — no class; wins over the session highlight */
+.calendar-grid .day-cell--holiday {
+  background-color: var(--feedback-danger-light);
+  color: var(--color-danger);
+  font-weight: var(--weight-semibold);
+}
