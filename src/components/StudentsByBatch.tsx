@@ -43,12 +43,14 @@ export const StudentsByBatch: React.FC<Props> = ({ students, getBatchName, onStu
         const open = expanded.has(row.id);
         const hidden = row.members.length - PREVIEW;
         return (
-          <section key={row.id} className="card batch-row" aria-label={row.name}>
-            <header className="batch-row__header">
-              <h3 className="batch-row__name">{row.name}</h3>
-              <span className="text-small">{row.members.length} student{row.members.length === 1 ? '' : 's'}</span>
-            </header>
-            <ul className="batch-row__students">
+          <section key={row.id} className="batch-row" aria-label={row.name}>
+            <h3 className="batch-row__tab">
+              {row.name}
+              <span className="batch-row__count" aria-label={`${row.members.length} student${row.members.length === 1 ? '' : 's'}`}>
+                {row.members.length}
+              </span>
+            </h3>
+            <ul className="batch-row__students batch-row__panel">
               {(open ? row.members : row.members.slice(0, PREVIEW)).map((student) => (
                 <li key={student.id}>
                   <button type="button" className="batch-row__student" onClick={() => onStudentClick(student.id)}>

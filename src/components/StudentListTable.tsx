@@ -102,47 +102,47 @@ export const StudentListTable: React.FC<StudentListTableProps> = ({
                 onClick={() => onStudentClick?.(student.id)}
                 className={`hover:bg-[var(--surface-hover)] transition-colors ${onStudentClick ? 'cursor-pointer' : ''}`}
               >
-                <td className="px-6 py-4 whitespace-nowrap" data-label="Student">
+                <td className="px-6 py-2 whitespace-nowrap" data-label="Student">
                   <div className="flex items-center">
-                    <div className="flex-shrink-0 h-10 w-10">
+                    <div className="flex-shrink-0 h-7 w-7">
                       {student.profilePhoto ? (
                         <img
                           src={student.profilePhoto}
                           alt={student.fullName}
-                          className="h-10 w-10 rounded-full object-cover"
+                          className="h-7 w-7 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center">
-                          <span className="text-sm font-medium text-[var(--text-primary)]">
+                        <div className="h-7 w-7 rounded-full bg-[var(--surface-hover)] flex items-center justify-center">
+                          <span className="text-xs font-medium text-[var(--text-primary)]">
                             {getInitials(student.fullName)}
                           </span>
                         </div>
                       )}
                     </div>
-                    <div className="ml-4">
+                    <div className="ml-3">
                       <div className="text-sm font-medium text-[var(--text-primary)]">
                         {student.fullName}
                       </div>
                     </div>
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-[var(--text-secondary)]" data-label="Batch">
+                <td className="px-6 py-2 whitespace-nowrap text-sm text-[var(--text-secondary)]" data-label="Batch">
                   {getBatchName ? getBatchName(student.batchId) : student.batchId || '—'}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap" data-label="Skill Level">
+                <td className="px-6 py-2 whitespace-nowrap" data-label="Skill Level">
                   <span
                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getSkillLevelBadgeClass(student.skillLevel)}`}
                   >
                     {student.skillLevel}
                   </span>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-[var(--text-secondary)]" data-label="Coach">
+                <td className="px-6 py-2 whitespace-nowrap text-sm text-[var(--text-secondary)]" data-label="Coach">
                   {student.assignedCoachId ? coachNameById.get(student.assignedCoachId) || 'Unknown' : '—'}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-[var(--text-secondary)] capitalize" data-label="Status">
+                <td className="px-6 py-2 whitespace-nowrap text-sm text-[var(--text-secondary)] capitalize" data-label="Status">
                   {student.status || 'active'}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm" data-label="">
+                <td className="px-6 py-2 whitespace-nowrap text-sm" data-label="">
                   <button
                     onClick={(e) => { e.stopPropagation(); onStudentClick?.(student.id); }}
                     className="text-action text-action--primary"

@@ -4,21 +4,31 @@
   gap: var(--space-md);
 }
 
-.batch-row {
-  padding: var(--space-md);
-}
-
-.batch-row__header {
+.batch-row__tab {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-sm);
-  margin-bottom: var(--space-sm);
+  margin: 0;
+  padding: 6px var(--space-md);
+  background: var(--surface-hover);
+  border: 1px solid var(--border-default);
+  border-bottom: none;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  font-family: inherit;
+  font-size: var(--font-sm);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
 }
 
-.batch-row__name {
-  margin: 0;
-  font-size: var(--font-md);
-  font-weight: var(--weight-semibold);
+.batch-row__count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+  text-align: center;
 }
 
 .batch-row__students {
@@ -27,7 +37,14 @@
   gap: var(--space-sm);
   list-style: none;
   margin: 0;
-  padding: 0;
+}
+
+.batch-row__panel {
+  padding: var(--space-md);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  box-shadow: var(--shadow-card);
 }
 
 .batch-row__student {
