@@ -39,7 +39,7 @@ import '../styles/pages.css';
  * Requirements: 5.6 (3-tab layout), 2.5 (navigate from student card), 3.4, 3.5 (access control)
  */
 
-type TabId = 'profile' | 'schedule' | 'progress' | 'fees' | 'attendance' | 'skill-analytics';
+type TabId = 'profile' | 'schedule' | 'progress' | 'notes' | 'fees' | 'attendance' | 'skill-analytics';
 
 interface TabConfig {
   id: TabId;
@@ -50,6 +50,7 @@ const TABS: TabConfig[] = [
   { id: 'profile', label: 'Profile' },
   { id: 'schedule', label: 'Schedule' },
   { id: 'progress', label: 'Progress' },
+  { id: 'notes', label: 'Notes' }, // coaches only
   { id: 'skill-analytics', label: 'Skill Analytics' },
   { id: 'fees', label: 'Fees' },
   { id: 'attendance', label: 'Attendance' },
@@ -89,7 +90,9 @@ export const StudentProfilePage: React.FC = () => {
 
   // Get active tab from URL, default to 'profile'
   const activeTab = (searchParams.get('tab') as TabId) || DEFAULT_TAB;
-  const validTab = TABS.some((t) => t.id === activeTab) ? activeTab : DEFAULT_TAB;
+  const isCoach = role === 'HEAD_COACH' || role === 'ASSISTANT_COACH';
+  const tabs = isCoach ? TABS : TABS.filter((t) => t.id !== 'notes');
+  const validTab = tabs.some((t) => t.id === activeTab) ? activeTab : DEFAULT_TAB;
 
   // Fetch single student directly by ID
   const { student, loading, error, refetch, applyUpdate } = useStudent(id);
@@ -370,7 +373,7 @@ export const StudentProfilePage: React.FC = () => {
 
           {/* Tab Navigation */}
           <nav className="sp-tab-nav" role="tablist" aria-label="Student profile tabs">
-            {TABS.map((tab) => (
+            {tabs.map((tab) => (
               <button
                 key={tab.id}
                 role="tab"
@@ -396,7 +399,8 @@ export const StudentProfilePage: React.FC = () => {
             </h2>
             {validTab === 'profile' && <ProfileTabContent student={student} />}
             {validTab === 'schedule' && <ScheduleTabContent key={activeEnrollment?.id} student={student} />}
-            {validTab === 'progress' && <ProgressTabContent student={student} onNotesSaved={applyUpdate} />}
+            {validTab === 'progress' && <ProgressTabContent student={student} />}
+            {validTab === 'notes' && <NotesTabContent student={student} onNotesSaved={applyUpdate} />}
             {validTab === 'fees' && <FeesTabContent student={student} />}
             {validTab === 'attendance' && <AttendanceTabContent student={student} />}
             {validTab === 'skill-analytics' && <SkillAnalyticsTabContent student={student} />}
@@ -460,13 +464,33 @@ const ScheduleTabContent: React.FC<{ student: Student }> = ({ student }) => {
 };
 
 /**
- * Progress Tab - skill assessment input (scores) plus strengths/weaknesses/
- * coach feedback. All charts live in the Skill Analytics tab.
+ * Notes Tab - the coach's strengths, areas to improve and feedback.
  */
-const ProgressTabContent: React.FC<{
+const NotesTabContent: React.FC<{
   student: Student;
   onNotesSaved: (changes: Partial<Student>) => void;
 }> = ({ student, onNotesSaved }) => {
+  const handleSaveTrainingNotes = async (updates: {
+    strengths?: string[];
+    weaknesses?: string[];
+    coachFeedback?: string;
+  }) => {
+    await apiClient.patch(`/students/${student.id}`, updates);
+    onNotesSaved(updates);
+  };
+
+  return (
+    <div className="card-base">
+      <TrainingTab student={student} onSave={handleSaveTrainingNotes} />
+    </div>
+  );
+};
+
+/**
+ * Progress Tab - skill assessment input (scores).
+ * All charts live in the Skill Analytics tab.
+ */
+const ProgressTabContent: React.FC<{ student: Student }> = ({ student }) => {
   const { role } = useAuth();
   const isCoach = role === 'HEAD_COACH' || role === 'ASSISTANT_COACH';
   const { assessments, loading, error, refetch } = useAssessments({ studentId: student.id });
@@ -477,15 +501,6 @@ const ProgressTabContent: React.FC<{
   // the most recently recorded assessment overall, which may be from a past
   // cycle, so it can't be used directly here.
   const activeCycleAssessment = assessments.find((a) => a.cycleKey === generateCycleKey());
-
-  const handleSaveTrainingNotes = async (updates: {
-    strengths?: string[];
-    weaknesses?: string[];
-    coachFeedback?: string;
-  }) => {
-    await apiClient.patch(`/students/${student.id}`, updates);
-    onNotesSaved(updates);
-  };
 
   if (loading) {
     return (
@@ -546,10 +561,12 @@ const ProgressTabContent: React.FC<{
 
       {isCoach && <StudentPractice studentId={student.id} />}
 
-      {/* Card 2: Strengths / weaknesses / coach feedback (merged from the former Training tab) */}
-      <div className="card-base">
-        <TrainingTab student={student} onSave={handleSaveTrainingNotes} />
-      </div>
+      {/* Coaches have these on their own Notes tab */}
+      {!isCoach && (
+        <div className="card-base">
+          <TrainingTab student={student} />
+        </div>
+      )}
     </div>
   );
 };
