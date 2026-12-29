@@ -103,11 +103,13 @@ export const StudentsPage: React.FC = () => {
       try {
         await apiClient.post(`/students/${newStudent.id}/enrollments`, {
           batchTimeTemplateId: data.batchTimeTemplateId || null,
-          curriculumId: data.curriculumId || null,
+          curriculumId: data.courseIds?.[0] || null,
           coachId: data.assignedCoachId || null,
           startDate: data.startDate,
           monthlyFee: data.monthlyFee ?? null,
         });
+        const later = (data.courseIds ?? []).slice(1);
+        if (later.length) await apiClient.put(`/practice/students/${newStudent.id}/queue`, { courseIds: later });
       } catch (err) {
         console.error('Failed to create initial enrollment:', err);
       }

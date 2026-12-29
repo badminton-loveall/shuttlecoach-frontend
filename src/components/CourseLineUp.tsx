@@ -147,6 +147,7 @@ export const CourseLineUp: React.FC<Props> = ({ current, queue, courses, onChang
                 aria-label="Course name"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()} // may sit inside a form
                 style={{ padding: '6px 10px', fontSize: '12px' }}
               />
             )}

@@ -97,53 +97,37 @@
 /* ── Tabbed body ── */
 .modal-content--large .enroll-tabbed-body {
   display: flex;
+  flex-direction: column;
   width: 100%;
-  border: none;
-  border-radius: 0;
   overflow: hidden;
   background: var(--surface-card);
-  height: 360px;
-  flex-shrink: 0;
+  flex: 1;
+  min-height: 0;
 }
 
-/* ── Left nav ── */
+/* ── Tabs ── */
 .modal-content--large .enroll-section-nav {
   display: flex;
-  flex-direction: column;
-  width: 130px;
   flex-shrink: 0;
-  background: var(--surface-hover);
-  border-right: 1px solid var(--border-default);
-  align-self: stretch;
+  overflow-x: auto;
+  padding: 0 var(--space-lg);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .modal-content--large .enroll-nav-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 14px var(--space-md);
+  gap: 6px;
+  padding: 12px var(--space-md);
   background: none;
   border: none;
   border-radius: 0;
-  border-left: 3px solid transparent;
-  border-bottom: 1px solid var(--border-default);
+  border-bottom: 3px solid transparent;
   cursor: pointer;
-  text-align: left;
-  width: 100%;
-  transition: background var(--transition-fast), border-color var(--transition-fast);
-}
-
-.modal-content--large .enroll-nav-item:last-child {
-  border-bottom: none;
-}
-
-.modal-content--large .enroll-nav-item:hover {
-  background: var(--surface-card);
 }
 
 .modal-content--large .enroll-nav-item--active {
-  background: var(--surface-card);
-  border-left-color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
 }
 
 .modal-content--large .enroll-nav-label {
@@ -166,16 +150,46 @@
   flex-shrink: 0;
 }
 
-/* ── Right content ── */
+/* ── Content ── */
 .modal-content--large .enroll-section-content {
   flex: 1;
+  min-height: 0;
   padding: var(--space-md) var(--space-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-md);
   background: var(--surface-card);
+  overflow-y: auto;
+}
+
+.modal-content--large .enroll-section-content > * {
+  flex-shrink: 0;
   min-width: 0;
-  overflow: hidden;
+}
+
+.modal-content--large .enroll-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.modal-content--large .enroll-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.modal-content--large .enroll-column__title {
+  margin: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-default);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
 }
 
 /* ── Fields (scoped — override CreateFeeModal.css / CoachProfile.css) ── */
@@ -272,6 +286,12 @@
   content: '⚠';
 }
 
+.modal-content--large textarea.form-input {
+  height: auto;
+  min-height: 84px;
+  resize: vertical;
+}
+
 /* ── Footer ── */
 .modal-content--large .form-actions {
   display: flex;
@@ -326,38 +346,10 @@
 }
 
 /* ── Responsive ── */
-@media (max-width: 560px) {
-  .modal-content--large .enroll-tabbed-body {
-    flex-direction: column;
-    height: auto;
-  }
-
-  .modal-content--large .enroll-section-nav {
-    width: 100%;
-    flex-direction: row;
-    border-right: none;
-    border-bottom: 1px solid var(--border-default);
-    overflow-x: auto;
-    align-self: auto;
-  }
-
-  .modal-content--large .enroll-nav-item {
-    border-left: none;
-    border-bottom: 3px solid transparent;
-    border-right: 1px solid var(--border-default);
-    padding: var(--space-sm) var(--space-md);
-    flex: 1;
-    justify-content: center;
-    min-width: 70px;
-  }
-
-  .modal-content--large .enroll-nav-item:last-child { border-right: none; }
-
-  .modal-content--large .enroll-nav-item--active {
-    border-bottom-color: var(--color-primary);
-    border-left-color: transparent;
-  }
-
+@media (max-width: 768px) {
+  .modal-content--large .enroll-columns { grid-template-columns: 1fr; }
+  .modal-content--large .enroll-section-nav { padding: 0; }
+  .modal-content--large .enroll-nav-item { flex: 1; justify-content: center; padding: var(--space-sm); }
   .modal-content--large .enroll-section-content { padding: var(--space-md); }
   .modal-content--large .form-actions { padding: var(--space-md); }
 }
@@ -370,10 +362,8 @@
   .modal-content--large .modal-close-btn:hover { background: rgba(239, 68, 68, 0.15); color: var(--color-danger); }
 
   .modal-content--large .enroll-tabbed-body { background: var(--surface-dark-card); }
-  .modal-content--large .enroll-section-nav { background: var(--surface-dark-hover); border-right-color: var(--border-dark); }
-  .modal-content--large .enroll-nav-item { border-bottom-color: var(--border-dark); }
-  .modal-content--large .enroll-nav-item:hover,
-  .modal-content--large .enroll-nav-item--active { background: var(--surface-dark-card); }
+  .modal-content--large .enroll-section-nav,
+  .modal-content--large .enroll-column__title { border-bottom-color: var(--border-dark); }
   .modal-content--large .enroll-nav-label { color: var(--text-dark-secondary); }
   .modal-content--large .enroll-nav-item--active .enroll-nav-label { color: var(--text-dark-primary); }
 
@@ -406,5 +396,13 @@
     background: var(--surface-dark-hover);
     border-color: var(--border-dark-strong);
     color: var(--text-dark-primary);
+  }
+}
+
+/* Room for three columns and the course line-up; one size across all tabs. */
+@media (min-width: 769px) {
+  .modal-content.modal-content--large.modal-content--wide {
+    max-width: 1100px;
+    height: min(760px, 90vh);
   }
 }

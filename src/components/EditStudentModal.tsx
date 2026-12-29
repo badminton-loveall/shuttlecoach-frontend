@@ -42,7 +42,6 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
     skillLevel: student.skillLevel,
     assignedCoachId: activeEnrollment?.coachId || student.assignedCoachId || '',
     batchTimeTemplateId: activeEnrollment?.batchTimeTemplateId || '',
-    curriculumId: activeEnrollment?.curriculumId || '',
     // No active enrollment yet ("Set up enrollment" case) — default to today, matching
     // EnrollStudentModal's own create-mode default, so the field's displayed value and its
     // underlying state agree (an empty string here would look like today but fail validation).
@@ -87,7 +86,6 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
     // enrollment"), so only do it when something in that tab actually moved.
     const enrollmentChanged =
       (data.batchTimeTemplateId || '') !== (activeEnrollment?.batchTimeTemplateId || '') ||
-      (data.curriculumId || '') !== (activeEnrollment?.curriculumId || '') ||
       (data.assignedCoachId || '') !== (activeEnrollment?.coachId || '') ||
       (data.startDate || '') !== (activeEnrollment?.startDate || '') ||
       (data.monthlyFee ?? null) !== (activeEnrollment?.monthlyFee ?? null);
@@ -102,11 +100,14 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
     if (data.startDate && enrollmentChanged) {
       await apiClient.post(`/students/${student.id}/enrollments`, {
         batchTimeTemplateId: data.batchTimeTemplateId || null,
-        curriculumId: data.curriculumId || null,
+        // The line-up saves its own changes, so an enrolled student keeps their course
+        curriculumId: (activeEnrollment ? activeEnrollment.curriculumId : data.courseIds?.[0]) || null,
         coachId: data.assignedCoachId || null,
         startDate: data.startDate,
         monthlyFee: data.monthlyFee ?? null,
       });
+      const later = activeEnrollment ? [] : (data.courseIds ?? []).slice(1);
+      if (later.length) await apiClient.put(`/practice/students/${student.id}/queue`, { courseIds: later });
       notifyEnrollmentsChanged();
     }
 
@@ -118,6 +119,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
       isOpen={isOpen}
       mode="edit"
       initialData={initialData}
+      studentId={activeEnrollment ? student.id : undefined}
       onClose={onClose}
       onSubmit={handleSubmit}
       coaches={coaches}
