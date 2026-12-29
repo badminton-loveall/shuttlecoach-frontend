@@ -173,15 +173,20 @@ export const CourseLineUp: React.FC<Props> = ({ current, queue, courses, onChang
             ))}
             <div className="curriculum-day-grid__day-header">Day {columns.length + 1}</div>
 
-            {columns.map(({ course, day, drills }) => {
-              // Dropping on the current course lines up straight after it
-              const slot = course.position ?? 0;
+            {/* One band per course, stretching from its first day to its last */}
+            {lineUp.map((course, index) => {
+              const { position } = course;
               return (
-                <div key={`${course.courseId}-${day}`} className={cellClass(slot)} data-slot={slot}>
-                  {day === 1 && course.position === null && <strong className="text-small">{course.name}</strong>}
-                  {day === 1 && course.position !== null && (
-                    <div className="curriculum-day-grid__chip" title={course.name} onPointerDown={(e) => startDrag(course.courseId, course.name, e)}>
-                      <span className="curriculum-day-grid__chip-name">{course.name}</span>
+                <div
+                  key={course.courseId}
+                  className={`course-band course-band--${index % 4}${position === null ? '' : ' course-band--movable'}`}
+                  style={{ gridColumn: `span ${Math.max(course.totalDays, 1)}` }}
+                  data-slot={position ?? 0}
+                  onPointerDown={position === null ? undefined : (e) => startDrag(course.courseId, course.name, e)}
+                >
+                  <span className="course-band__label" title={course.name}>
+                    <span className="course-band__name">{course.name}</span>
+                    {position !== null && (
                       <button
                         type="button"
                         className="curriculum-day-grid__chip-remove"
@@ -192,8 +197,18 @@ export const CourseLineUp: React.FC<Props> = ({ current, queue, courses, onChang
                       >
                         ✕
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+            <div />
+
+            {columns.map(({ course, day, drills }) => {
+              // Dropping on the current course lines up straight after it
+              const slot = course.position ?? 0;
+              return (
+                <div key={`${course.courseId}-${day}`} className={cellClass(slot)} data-slot={slot}>
                   {drills.length === 0 ? (
                     <span className="curriculum-day-grid__cell-placeholder">No drills</span>
                   ) : (

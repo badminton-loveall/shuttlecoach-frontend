@@ -335,3 +335,39 @@
   opacity: 0.45;
   z-index: -2;
 }
+
+/* A course's run of days in the line-up (CourseLineUp) */
+.course-band {
+  padding: 6px 4px;
+  border-right: 2px solid var(--surface-card);
+  border-bottom: 1px solid var(--border-default);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.course-band--0 { background: rgba(184, 225, 53, 0.35); }
+.course-band--1 { background: rgba(56, 142, 200, 0.25); }
+.course-band--2 { background: rgba(232, 158, 56, 0.28); }
+.course-band--3 { background: rgba(150, 110, 200, 0.25); }
+
+.course-band--movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* The name stays in view while the band scrolls past. */
+.course-band__label {
+  position: sticky;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 184px;
+}
+
+.course-band__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
