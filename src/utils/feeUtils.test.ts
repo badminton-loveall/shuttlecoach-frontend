@@ -2,8 +2,8 @@
  * Tests for fee utility functions
  */
 
-import { describe, it, expect } from 'vitest';
-import { isOverdue, getOverdueFees, getOverdueFeesByStudent, countOverdueFees } from './feeUtils';
+import { describe, it, expect, vi } from 'vitest';
+import { isOverdue, getOverdueFees, getOverdueFeesByStudent, countOverdueFees, feeStatusLabel } from './feeUtils';
 import type { FeeRecord, Student } from '../types';
 
 describe('feeUtils', () => {
@@ -97,6 +97,16 @@ describe('feeUtils', () => {
       expect(isOverdue(overdueFee)).toBe(true);
     });
 
+    it('is not overdue on the due date, only from the next day', () => {
+      vi.useFakeTimers();
+      const fee: FeeRecord = { ...mockFees[0], status: 'PENDING', dueDate: new Date(2026, 8, 4) };
+      vi.setSystemTime(new Date(2026, 8, 4, 23, 0));
+      expect(isOverdue(fee)).toBe(false);
+      vi.setSystemTime(new Date(2026, 8, 5, 0, 30));
+      expect(isOverdue(fee)).toBe(true);
+      vi.useRealTimers();
+    });
+
     it('should return false for future due dates', () => {
       const futureFee: FeeRecord = {
         ...mockFees[1],
@@ -159,5 +169,17 @@ describe('feeUtils', () => {
       const overdueFees = getOverdueFees(mockFees);
       expect(count).toBe(overdueFees.length);
     });
+  });
+});
+
+describe('feeStatusLabel', () => {
+  it('reads an unpaid, not-yet-overdue fee as DUE', () => {
+    expect(feeStatusLabel('PENDING')).toBe('DUE');
+  });
+
+  it('leaves the other statuses as they are', () => {
+    expect(feeStatusLabel('OVERDUE')).toBe('OVERDUE');
+    expect(feeStatusLabel('PAID')).toBe('PAID');
+    expect(feeStatusLabel('WAIVED')).toBe('WAIVED');
   });
 });

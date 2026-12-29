@@ -78,11 +78,12 @@ export const CreateFeeModal: React.FC<CreateFeeModalProps> = ({
     return `${year}-${month}`;
   };
 
-  // Get default due date (10th of the month)
+  // Default due date is the 4th, so the fee is overdue from the 5th. Built in UTC because the
+  // date input and the submitted value both use toISOString().
   const getDefaultDueDate = (monthYear: string): Date => {
     if (!monthYear) return new Date();
     const [year, month] = monthYear.split('-');
-    return new Date(parseInt(year), parseInt(month) - 1, 10);
+    return new Date(Date.UTC(parseInt(year), parseInt(month) - 1, 4));
   };
 
   // Validate form

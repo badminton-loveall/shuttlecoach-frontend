@@ -262,7 +262,7 @@ export const FeesPage: React.FC = () => {
 
                     <div className="filter-status-row">
                       <button onClick={() => handleStatusToggle('PAID')} className={`filter-status-badge filter-badge--paid ${selectedStatuses.includes('PAID') ? 'active' : ''}`} title="Paid fees">Paid</button>
-                      <button onClick={() => handleStatusToggle('PENDING')} className={`filter-status-badge filter-badge--pending ${selectedStatuses.includes('PENDING') ? 'active' : ''}`} title="Pending fees">Pending</button>
+                      <button onClick={() => handleStatusToggle('PENDING')} className={`filter-status-badge filter-badge--pending ${selectedStatuses.includes('PENDING') ? 'active' : ''}`} title="Due fees">Due</button>
                       <button onClick={() => handleStatusToggle('OVERDUE')} className={`filter-status-badge filter-badge--overdue ${selectedStatuses.includes('OVERDUE') ? 'active' : ''}`} title="Overdue fees">Overdue</button>
                       <button onClick={() => handleStatusToggle('WAIVED')} className={`filter-status-badge filter-badge--waived ${selectedStatuses.includes('WAIVED') ? 'active' : ''}`} title="Waived fees">Waived</button>
                     </div>

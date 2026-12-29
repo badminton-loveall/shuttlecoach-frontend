@@ -28,6 +28,7 @@ export interface TemplateFormModalProps {
     id: string;
     name: string;
     slots: Array<{ day_of_week: string; start_time: string; duration_hours: number }>;
+    monthlyFee?: number | null;
   } | null;
 }
 
@@ -139,6 +140,7 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
   editingTemplate,
 }) => {
   const [name, setName] = useState('');
+  const [monthlyFee, setMonthlyFee] = useState('');
   const [slots, setSlots] = useState<SessionSlot[]>([{ day_of_week: 'Mon', start_time: '09:00', duration_hours: 1 }]);
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [overlapIndices, setOverlapIndices] = useState<Set<number>>(new Set());
@@ -152,6 +154,7 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
     if (isOpen) {
       if (editingTemplate) {
         setName(editingTemplate.name);
+        setMonthlyFee(editingTemplate.monthlyFee?.toString() ?? '');
         setSlots(
           editingTemplate.slots.map((s) => ({
             day_of_week: s.day_of_week as DayOfWeek,
@@ -161,6 +164,7 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
         );
       } else {
         setName('');
+        setMonthlyFee('');
         setSlots([{ day_of_week: 'Mon', start_time: '09:00', duration_hours: 1 }]);
       }
       setErrors({});
@@ -214,7 +218,10 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
 
     try {
       setIsSubmitting(true);
-      const payload = { name: name.trim(), slots };
+      // Sent only when changed; null clears it.
+      const fee = monthlyFee === '' ? null : Number(monthlyFee);
+      const feeChanged = fee !== (editingTemplate?.monthlyFee ?? null);
+      const payload = { name: name.trim(), slots, ...(feeChanged && { monthlyFee: fee }) };
 
       if (isEditing && editingTemplate) {
         await apiClient.patch(`/batch-time-templates/${editingTemplate.id}`, payload);
@@ -306,6 +313,25 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
               {errors.name && (
                 <span className="form-error-text">{errors.name}</span>
               )}
+            </div>
+
+            {/* Monthly Fee */}
+            <div className="form-group" style={{ marginTop: 'var(--space-md)' }}>
+              <label className="form-label" htmlFor="template-monthly-fee">
+                Monthly Fee (₹)
+              </label>
+              <input
+                id="template-monthly-fee"
+                type="number"
+                min="0"
+                max="999999.99"
+                step="0.01"
+                className="form-input"
+                value={monthlyFee}
+                onChange={(e) => setMonthlyFee(e.target.value)}
+                placeholder="Used when a student has no fee of their own"
+                disabled={isSubmitting}
+              />
             </div>
 
             {/* Session Slots */}

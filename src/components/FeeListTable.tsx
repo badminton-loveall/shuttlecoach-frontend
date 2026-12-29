@@ -1,5 +1,6 @@
 import React from 'react';
 import type { FeeRecord, Student, FeeStatus } from '../types';
+import { feeStatusLabel } from '../utils/feeUtils';
 import '../styles/pages.css';
 
 /**
@@ -101,7 +102,7 @@ export const FeeListTable: React.FC<FeeListTableProps> = ({ fees, students, onMa
                 <td className="text-muted">{formatDate(fee.dueDate)}</td>
                 <td>
                   <span className={getStatusBadgeClasses(fee.status)}>
-                    {fee.status}
+                    {feeStatusLabel(fee.status)}
                   </span>
                 </td>
                 <td>

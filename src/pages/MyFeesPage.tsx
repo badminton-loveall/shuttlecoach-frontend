@@ -3,7 +3,7 @@ import DashboardLayout from '../components/DashboardLayout';
 import { StatCard } from '../components/StatCard';
 import { useFees } from '../hooks/useFees';
 import type { FeeStatus } from '../types';
-import { computeAllFeeStatuses } from '../utils/feeUtils';
+import { computeAllFeeStatuses, feeStatusLabel } from '../utils/feeUtils';
 import { formatCurrency, formatDate, formatMonthYear } from '../utils/formatters';
 
 /**
@@ -123,7 +123,7 @@ export const MyFeesPage: React.FC = () => {
                               className={`inline-flex text-xs font-semibold ${getStatusBadgeClasses(fee.status)}`}
                               style={{ padding: 'var(--space-xs) var(--space-sm)', borderRadius: 'var(--radius-pill)' }}
                             >
-                              {fee.status}
+                              {feeStatusLabel(fee.status)}
                             </span>
                           </td>
                           <td className="whitespace-nowrap text-sm" style={{ padding: 'var(--space-md) var(--space-lg)', color: 'var(--text-tertiary)' }}>

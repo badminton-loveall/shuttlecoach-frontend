@@ -94,7 +94,7 @@ describe('FeeListTable', () => {
 
     // Check for status badges
     const paidBadge = screen.getByText('PAID');
-    const pendingBadge = screen.getByText('PENDING');
+    const pendingBadge = screen.getByText('DUE');
     const overdueBadge = screen.getByText('OVERDUE');
 
     expect(paidBadge).toBeInTheDocument();

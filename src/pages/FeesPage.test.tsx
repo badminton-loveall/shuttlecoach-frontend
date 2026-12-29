@@ -127,12 +127,12 @@ describe('FeesPage - Overdue Fee Auto-Detection', () => {
     });
   });
 
-  it('should keep PENDING fees with future due dates as PENDING', async () => {
+  it('should keep PENDING fees with future due dates as DUE', async () => {
     renderFeesPage();
 
     await waitFor(() => {
       // fee-004 has a future due date (2027-02-10) and should remain PENDING
-      const pendingBadges = screen.getAllByText('PENDING');
+      const pendingBadges = screen.getAllByText('DUE');
 
       // Should have exactly 1 PENDING fee (fee-004)
       expect(pendingBadges).toHaveLength(1);

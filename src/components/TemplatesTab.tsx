@@ -48,6 +48,7 @@ const TemplatesTab = forwardRef<TemplatesTabHandle, TemplatesTabProps>(({ readOn
     id: string;
     name: string;
     slots: Array<{ day_of_week: string; start_time: string; duration_hours: number }>;
+    monthlyFee?: number | null;
   } | null>(null);
 
   // Invite link modal state
@@ -105,6 +106,7 @@ const TemplatesTab = forwardRef<TemplatesTabHandle, TemplatesTabProps>(({ readOn
       setEditingTemplateWithSlots({
         id: fullTemplate.id,
         name: fullTemplate.name,
+        monthlyFee: fullTemplate.monthlyFee,
         slots: (fullTemplate.slots || []).map((s: any) => ({
           day_of_week: s.day_of_week,
           start_time: typeof s.start_time === 'string' ? s.start_time.substring(0, 5) : s.start_time,

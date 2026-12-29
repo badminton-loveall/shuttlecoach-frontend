@@ -3,7 +3,14 @@
  * Helper functions for fee calculations and status checks
  */
 
-import type { FeeRecord, Student } from '../types';
+import type { FeeRecord, FeeStatus, Student } from '../types';
+
+/**
+ * Status text shown to people. An unpaid fee that is not yet overdue reads "Due".
+ */
+export function feeStatusLabel(status: FeeStatus): string {
+  return status === 'PENDING' ? 'DUE' : status;
+}
 
 /**
  * Check if a fee record is overdue
@@ -13,8 +20,9 @@ export function isOverdue(fee: FeeRecord): boolean {
     return false;
   }
   
-  const today = new Date();
-  const dueDate = new Date(fee.dueDate);
+  // Compare calendar days: a fee is not overdue on its due date itself.
+  const today = new Date().setHours(0, 0, 0, 0);
+  const dueDate = new Date(fee.dueDate).setHours(0, 0, 0, 0);
   return today > dueDate;
 }
 
