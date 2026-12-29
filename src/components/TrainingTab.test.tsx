@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { TrainingTab } from './TrainingTab';
 import type { Student, TrainingLog, CurriculumPlan } from '../types';
@@ -396,148 +396,63 @@ describe('TrainingTab', () => {
     });
   });
 
-  describe('HEAD_COACH role - editable', () => {
+  describe.each(['HEAD_COACH', 'ASSISTANT_COACH'])('%s - edits in a dialog', (role) => {
     beforeEach(() => {
-      mockUseAuth.mockReturnValue({ role: 'HEAD_COACH' });
+      mockUseAuth.mockReturnValue({ role });
     });
 
-    it('shows add strength input', () => {
-      const student = createMockStudent();
-      render(<TrainingTab student={student} />);
+    const openDialog = (onSave = vi.fn().mockResolvedValue(undefined), overrides: Partial<Student> = {}) => {
+      render(<TrainingTab student={createMockStudent(overrides)} onSave={onSave} />);
+      fireEvent.click(screen.getByRole('button', { name: /(Add|Edit) Notes/ }));
+      return onSave;
+    };
 
-      expect(screen.getByTestId('add-strength-input')).toBeInTheDocument();
+    it('lists the notes without inputs until a button is pressed', () => {
+      render(<TrainingTab student={createMockStudent()} onSave={vi.fn()} />);
+
+      expect(screen.getByText('Forehand Clear')).toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     });
 
-    it('shows add weakness input', () => {
-      const student = createMockStudent();
-      render(<TrainingTab student={student} />);
+    it('saves added, removed and edited notes, then updates the list', async () => {
+      const onSave = openDialog();
 
-      expect(screen.getByTestId('add-weakness-input')).toBeInTheDocument();
-    });
-
-    it('adds a new strength tag', () => {
-      const onUpdate = vi.fn();
-      const student = createMockStudent();
-      render(<TrainingTab student={student} onUpdateStrengths={onUpdate} />);
-
-      const input = screen.getByLabelText('New strength');
-      fireEvent.change(input, { target: { value: 'Smash' } });
-      fireEvent.click(screen.getAllByText('Add')[0]);
-
-      expect(screen.getByText('Smash')).toBeInTheDocument();
-      expect(onUpdate).toHaveBeenCalledWith(['Forehand Clear', 'Net Play', 'Smash']);
-    });
-
-    it('adds a new strength tag via Enter key', () => {
-      const student = createMockStudent();
-      render(<TrainingTab student={student} />);
-
-      const input = screen.getByLabelText('New strength');
-      fireEvent.change(input, { target: { value: 'Drive' } });
-      fireEvent.keyDown(input, { key: 'Enter' });
-
-      expect(screen.getByText('Drive')).toBeInTheDocument();
-    });
-
-    it('does not add duplicate strength', () => {
-      const student = createMockStudent();
-      render(<TrainingTab student={student} />);
-
-      const input = screen.getByLabelText('New strength');
-      fireEvent.change(input, { target: { value: 'Forehand Clear' } });
-      fireEvent.click(screen.getAllByText('Add')[0]);
-
-      const tags = screen.getAllByTestId('strength-tag');
-      expect(tags).toHaveLength(2); // Still only 2
-    });
-
-    it('does not add empty strength', () => {
-      const student = createMockStudent();
-      render(<TrainingTab student={student} />);
-
-      const input = screen.getByLabelText('New strength');
-      fireEvent.change(input, { target: { value: '   ' } });
-      fireEvent.click(screen.getAllByText('Add')[0]);
-
-      const tags = screen.getAllByTestId('strength-tag');
-      expect(tags).toHaveLength(2);
-    });
-
-    it('removes a strength tag', () => {
-      const onUpdate = vi.fn();
-      const student = createMockStudent();
-      render(<TrainingTab student={student} onUpdateStrengths={onUpdate} />);
-
-      fireEvent.click(screen.getByLabelText('Remove strength: Forehand Clear'));
-
-      expect(screen.queryByText('Forehand Clear')).not.toBeInTheDocument();
-      expect(onUpdate).toHaveBeenCalledWith(['Net Play']);
-    });
-
-    it('adds a new weakness tag', () => {
-      const onUpdate = vi.fn();
-      const student = createMockStudent();
-      render(<TrainingTab student={student} onUpdateWeaknesses={onUpdate} />);
-
-      const input = screen.getByLabelText('New weakness');
-      fireEvent.change(input, { target: { value: 'Stamina' } });
-      fireEvent.click(screen.getAllByText('Add')[1]);
-
-      expect(screen.getByText('Stamina')).toBeInTheDocument();
-      expect(onUpdate).toHaveBeenCalledWith(['Backhand Drop', 'Footwork', 'Stamina']);
-    });
-
-    it('removes a weakness tag', () => {
-      const onUpdate = vi.fn();
-      const student = createMockStudent();
-      render(<TrainingTab student={student} onUpdateWeaknesses={onUpdate} />);
-
+      fireEvent.change(screen.getByLabelText('New strength'), { target: { value: 'Smash' } });
+      fireEvent.keyDown(screen.getByLabelText('New strength'), { key: 'Enter' });
       fireEvent.click(screen.getByLabelText('Remove weakness: Footwork'));
+      fireEvent.change(screen.getByLabelText('Coach feedback'), { target: { value: 'Updated' } });
+      // Typed but not added
+      fireEvent.change(screen.getByLabelText('New weakness'), { target: { value: 'Stamina' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-      expect(screen.queryByText('Footwork')).not.toBeInTheDocument();
-      expect(onUpdate).toHaveBeenCalledWith(['Backhand Drop']);
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(onSave).toHaveBeenCalledWith({
+        strengths: ['Forehand Clear', 'Net Play', 'Smash'],
+        weaknesses: ['Backhand Drop', 'Stamina'],
+        coachFeedback: 'Updated',
+      });
+      expect(screen.getByText('Smash')).toBeInTheDocument();
+      expect(screen.getByText('Updated')).toBeInTheDocument();
     });
 
-    it('shows editable textarea for coach feedback', () => {
-      const student = createMockStudent();
-      render(<TrainingTab student={student} />);
+    it('discards changes on Cancel', () => {
+      const onSave = openDialog();
 
-      const textarea = screen.getByTestId('coach-feedback-textarea');
-      expect(textarea).toBeInTheDocument();
-      expect(textarea).toHaveValue('Good progress overall. Work on backhand.');
+      fireEvent.click(screen.getByLabelText('Remove strength: Net Play'));
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      expect(screen.getByText('Net Play')).toBeInTheDocument();
+      expect(onSave).not.toHaveBeenCalled();
     });
 
-    it('updates feedback on change', () => {
-      const onUpdate = vi.fn();
-      const student = createMockStudent();
-      render(<TrainingTab student={student} onUpdateFeedback={onUpdate} />);
+    it('keeps the dialog open when saving fails', async () => {
+      openDialog(vi.fn().mockRejectedValue(new Error('nope')));
 
-      const textarea = screen.getByTestId('coach-feedback-textarea');
-      fireEvent.change(textarea, { target: { value: 'Updated feedback' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-      expect(textarea).toHaveValue('Updated feedback');
-      expect(onUpdate).toHaveBeenCalledWith('Updated feedback');
-    });
-
-    it('shows remove buttons on tags', () => {
-      const student = createMockStudent();
-      render(<TrainingTab student={student} />);
-
-      expect(screen.getByLabelText('Remove strength: Forehand Clear')).toBeInTheDocument();
-      expect(screen.getByLabelText('Remove weakness: Backhand Drop')).toBeInTheDocument();
-    });
-  });
-
-  describe('ASSISTANT_COACH role - editable', () => {
-    it('has same editing capabilities as HEAD_COACH', () => {
-      mockUseAuth.mockReturnValue({ role: 'ASSISTANT_COACH' });
-      const student = createMockStudent();
-      render(<TrainingTab student={student} />);
-
-      expect(screen.getByTestId('add-strength-input')).toBeInTheDocument();
-      expect(screen.getByTestId('add-weakness-input')).toBeInTheDocument();
-      expect(screen.getByTestId('coach-feedback-textarea')).toBeInTheDocument();
-      expect(screen.getByLabelText('Remove strength: Forehand Clear')).toBeInTheDocument();
+      expect(await screen.findByText('Failed to save. Please try again.')).toBeInTheDocument();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
     });
   });
 });

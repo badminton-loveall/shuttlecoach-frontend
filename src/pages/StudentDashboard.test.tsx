@@ -172,11 +172,20 @@ describe('StudentDashboard', () => {
       expect(await screen.findByText(/Recorded on/)).toBeInTheDocument();
     });
 
+    it("shows the coach's notes about the student", async () => {
+      renderWithAuth(<StudentDashboard />);
+
+      expect(await screen.findByText('Coach Notes')).toBeInTheDocument();
+      expect(screen.getByText('Quick footwork')).toBeInTheDocument();
+      expect(screen.getByText('Service consistency')).toBeInTheDocument();
+      expect(screen.getByText(/Good fundamentals/)).toBeInTheDocument();
+    });
+
     it('leaves everything else to the menu pages', async () => {
       renderWithAuth(<StudentDashboard />);
 
       await screen.findByText('Latest Skill Assessment');
-      for (const text of ['Fee History', 'Outstanding Balance', "Coach's Notes", 'Request Leave', 'Strengths']) {
+      for (const text of ['Fee History', 'Outstanding Balance', "Coach's Notes", 'Request Leave']) {
         expect(screen.queryByText(text)).not.toBeInTheDocument();
       }
     });

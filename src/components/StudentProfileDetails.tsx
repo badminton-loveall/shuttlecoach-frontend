@@ -1,5 +1,6 @@
 import React from 'react';
 import { useStudent } from '../hooks/useStudent';
+import { StudentCoachNotes } from './StudentCoachNotes';
 import type { User } from '../types';
 import { calculateAge } from '../utils/studentUtils';
 import { toTitleCase } from '../utils/displayName';
@@ -20,40 +21,13 @@ const Detail: React.FC<{ label: string; value: React.ReactNode; wide?: boolean }
   </div>
 );
 
-const Tags: React.FC<{ title: string; items: string[]; className: string }> = ({ title, items, className }) => (
-  <div>
-    <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)', marginBottom: 'var(--space-xs)' }}>{title}</p>
-    {items.length === 0 ? (
-      <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>Your coach hasn't added any yet.</p>
-    ) : (
-      <div className="flex flex-wrap" style={{ gap: 'var(--space-xs)' }}>
-        {items.map((item) => (
-          <span key={item} className={`text-sm font-medium ${className}`} style={{ padding: 'var(--space-xs) var(--space-sm)', borderRadius: 'var(--radius-pill)' }}>
-            {item}
-          </span>
-        ))}
-      </div>
-    )}
-  </div>
-);
-
 export const StudentProfileDetails: React.FC<{ user: User }> = ({ user }) => {
   // A student's users.id === students.id
   const { student, loading, error } = useStudent(user.id);
 
   return (
     <>
-    {student && (
-      <div className="card" style={{ padding: '1.25rem' }}>
-        <h3 style={{ margin: '0 0 1rem 0', fontSize: 'var(--font-md)', fontWeight: 'var(--weight-semibold)', color: 'var(--text-primary)' }}>
-          Strengths &amp; Weaknesses
-        </h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
-          <Tags title="Strengths" items={student.strengths ?? []} className="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200" />
-          <Tags title="Areas to Improve" items={student.weaknesses ?? []} className="bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200" />
-        </div>
-      </div>
-    )}
+    {student && <StudentCoachNotes student={student} />}
     <div className="card" style={{ padding: '1.25rem' }}>
       <h3 style={{ margin: '0 0 1rem 0', fontSize: 'var(--font-md)', fontWeight: 'var(--weight-semibold)', color: 'var(--text-primary)' }}>
         Personal Details

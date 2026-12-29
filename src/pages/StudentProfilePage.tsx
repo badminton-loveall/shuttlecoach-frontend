@@ -92,7 +92,7 @@ export const StudentProfilePage: React.FC = () => {
   const validTab = TABS.some((t) => t.id === activeTab) ? activeTab : DEFAULT_TAB;
 
   // Fetch single student directly by ID
-  const { student, loading, error, refetch } = useStudent(id);
+  const { student, loading, error, refetch, applyUpdate } = useStudent(id);
   const { activeEnrollment } = useStudentEnrollments(id);
   const { getBatchName } = useBatches();
   const { showToast } = useToast();
@@ -396,7 +396,7 @@ export const StudentProfilePage: React.FC = () => {
             </h2>
             {validTab === 'profile' && <ProfileTabContent student={student} />}
             {validTab === 'schedule' && <ScheduleTabContent key={activeEnrollment?.id} student={student} />}
-            {validTab === 'progress' && <ProgressTabContent student={student} />}
+            {validTab === 'progress' && <ProgressTabContent student={student} onNotesSaved={applyUpdate} />}
             {validTab === 'fees' && <FeesTabContent student={student} />}
             {validTab === 'attendance' && <AttendanceTabContent student={student} />}
             {validTab === 'skill-analytics' && <SkillAnalyticsTabContent student={student} />}
@@ -463,7 +463,10 @@ const ScheduleTabContent: React.FC<{ student: Student }> = ({ student }) => {
  * Progress Tab - skill assessment input (scores) plus strengths/weaknesses/
  * coach feedback. All charts live in the Skill Analytics tab.
  */
-const ProgressTabContent: React.FC<{ student: Student }> = ({ student }) => {
+const ProgressTabContent: React.FC<{
+  student: Student;
+  onNotesSaved: (changes: Partial<Student>) => void;
+}> = ({ student, onNotesSaved }) => {
   const { role } = useAuth();
   const isCoach = role === 'HEAD_COACH' || role === 'ASSISTANT_COACH';
   const { assessments, loading, error, refetch } = useAssessments({ studentId: student.id });
@@ -481,6 +484,7 @@ const ProgressTabContent: React.FC<{ student: Student }> = ({ student }) => {
     coachFeedback?: string;
   }) => {
     await apiClient.patch(`/students/${student.id}`, updates);
+    onNotesSaved(updates);
   };
 
   if (loading) {

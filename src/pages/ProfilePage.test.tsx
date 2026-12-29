@@ -42,6 +42,7 @@ vi.mock('../utils/apiClient', () => ({
           medicalConditions: 'Mild asthma',
           strengths: ['Quick footwork'],
           weaknesses: [],
+          coachFeedback: 'Work on the service.',
         },
       })
     ),
@@ -80,6 +81,7 @@ describe('ProfilePage', () => {
 
     expect(await screen.findByText('Quick footwork')).toBeInTheDocument();
     expect(screen.getByText('Areas to Improve')).toBeInTheDocument();
+    expect(screen.getByText('Work on the service.')).toBeInTheDocument();
     expect(screen.getByText("Your coach hasn't added any yet.")).toBeInTheDocument();
   });
 

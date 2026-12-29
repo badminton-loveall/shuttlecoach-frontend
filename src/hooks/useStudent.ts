@@ -58,5 +58,10 @@ export function useStudent(id: string | undefined) {
     void fetchStudent();
   }, [fetchStudent]);
 
-  return { student, loading, error, refetch: fetchStudent };
+  /** Reflect a saved change without reloading the page */
+  const applyUpdate = useCallback((changes: Partial<Student>) => {
+    setStudent((current) => (current ? { ...current, ...changes } : current));
+  }, []);
+
+  return { student, loading, error, refetch: fetchStudent, applyUpdate };
 }

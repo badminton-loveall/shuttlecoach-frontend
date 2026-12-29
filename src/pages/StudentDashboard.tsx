@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { NextSessionCard } from '../components/NextSessionCard';
+import { StudentCoachNotes } from '../components/StudentCoachNotes';
 import { SkillRadarChart } from '../components/SkillRadarChart';
 import { useStudent } from '../hooks/useStudent';
 import { useAssessments } from '../hooks/useAssessments';
@@ -10,7 +11,8 @@ import { resolveAttributionName, toTitleCase } from '../utils/displayName';
 
 /**
  * StudentDashboard Page
- * A greeting, the next session with its drills, and the latest skill assessment.
+ * A greeting, the next session with its drills, the coach's notes, and the
+ * latest skill assessment.
  * Everything else lives on the Calendar, Progress, Fees and Profile pages.
  */
 export const StudentDashboard: React.FC = () => {
@@ -56,6 +58,8 @@ export const StudentDashboard: React.FC = () => {
           <h1 className="page-header-title">Hello {toTitleCase(student.fullName)}</h1>
 
           <NextSessionCard studentId={student.id} batchId={student.batchId} />
+
+          <StudentCoachNotes student={student} />
 
           <div className="card" style={{ padding: '1.25rem' }}>
             <h2 style={{ fontSize: 'var(--font-lg)', fontWeight: 'var(--weight-semibold)', color: 'var(--text-primary)', margin: '0 0 var(--space-md) 0' }}>

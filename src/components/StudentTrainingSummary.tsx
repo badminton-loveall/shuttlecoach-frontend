@@ -101,7 +101,7 @@ export const StudentTrainingSummary: React.FC<Props> = ({ student, lastAssessedA
       {student.coachFeedback && (
         <div className="shadow-md" style={cardStyle}>
           <h2 style={headingStyle}>Coach Feedback</h2>
-          <p style={{ color: 'var(--text-primary)' }}>{student.coachFeedback}</p>
+          <p style={{ color: 'var(--text-primary)', whiteSpace: 'pre-wrap' }}>{student.coachFeedback}</p>
         </div>
       )}
     </>
