@@ -53,6 +53,19 @@ describe('StudentCourses', () => {
     expect(screen.queryByRole('button', { name: /start/i })).not.toBeInTheDocument();
   });
 
+  it('opens the search from its icon and clears it on closing', async () => {
+    render(<StudentCourses studentId="s1" />);
+    const icon = await screen.findByRole('button', { name: 'Search courses' });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+
+    fireEvent.click(icon);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'zzz' } });
+    expect(screen.getByText('No courses to add')).toBeInTheDocument();
+
+    fireEvent.click(icon);
+    expect(screen.getByRole('button', { name: 'Add Smash' })).toBeInTheDocument();
+  });
+
   it('adds, inserts by dragging, and removes', async () => {
     render(<StudentCourses studentId="s1" />);
     const url = '/practice/students/s1/queue';

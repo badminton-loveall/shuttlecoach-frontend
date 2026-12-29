@@ -40,6 +40,7 @@ const stopDrag = (e: React.PointerEvent) => e.stopPropagation();
  */
 export const CourseLineUp: React.FC<Props> = ({ current, queue, courses, onChange, onBegin, keepLast }) => {
   const [search, setSearch] = useState('');
+  const [searching, setSearching] = useState(false);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const ids = queue.map((q) => q.courseId);
@@ -118,16 +119,37 @@ export const CourseLineUp: React.FC<Props> = ({ current, queue, courses, onChang
       <div className="curriculum-day-grid">
         <div className="curriculum-day-grid__tree">
           <div className="curriculum-day-grid__tree-header">
-            <span className="text-label">Course Library</span>
-            <input
-              type="text"
-              className="input"
-              placeholder="Search courses…"
-              aria-label="Search courses"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              style={{ padding: '6px 10px', fontSize: '12px' }}
-            />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span className="text-label">Course Library</span>
+              <button
+                type="button"
+                className="text-action"
+                aria-label="Search courses"
+                aria-expanded={searching}
+                title="Search courses"
+                onClick={() => {
+                  setSearching(!searching);
+                  setSearch(''); // a hidden search must not keep filtering
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+              </button>
+            </div>
+            {searching && (
+              <input
+                type="text"
+                autoFocus
+                className="input"
+                placeholder="Search courses…"
+                aria-label="Course name"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{ padding: '6px 10px', fontSize: '12px' }}
+              />
+            )}
           </div>
           <div className="curriculum-day-grid__tree-list">
             {groups.size === 0 && <p className="text-small" style={{ padding: 'var(--space-sm)' }}>No courses to add</p>}
