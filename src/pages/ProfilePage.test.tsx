@@ -40,6 +40,8 @@ vi.mock('../utils/apiClient', () => ({
           bloodGroup: 'O+',
           emergencyContact: '9876500000',
           medicalConditions: 'Mild asthma',
+          strengths: ['Quick footwork'],
+          weaknesses: [],
         },
       })
     ),
@@ -71,6 +73,14 @@ describe('ProfilePage', () => {
     }
     expect(screen.queryByText('Full Name')).not.toBeInTheDocument();
     expect(screen.getAllByText('arjun.v@email.com')).toHaveLength(1);
+  });
+
+  it('shows a student their strengths, and says when none are recorded', async () => {
+    renderPage();
+
+    expect(await screen.findByText('Quick footwork')).toBeInTheDocument();
+    expect(screen.getByText('Areas to Improve')).toBeInTheDocument();
+    expect(screen.getByText("Your coach hasn't added any yet.")).toBeInTheDocument();
   });
 
   it('does not load student details for other roles', () => {
