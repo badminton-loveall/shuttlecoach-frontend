@@ -48,10 +48,13 @@ const CenterSwitcher: React.FC = () => {
 
   // Multiple memberships — render dropdown
   const handleSelect = (centerId: string) => {
-    if (centerId !== activeCenterId) {
-      switchCenter(centerId);
-    }
     setIsOpen(false);
+    const membership = memberships.find((m) => m.centerId === centerId);
+    if (!membership || centerId === activeCenterId) return;
+    switchCenter(centerId);
+    // A full load, so nothing fetched for the previous center stays on screen. To the
+    // dashboard, because the current page may show a record that center does not have.
+    window.location.assign(membership.role === 'STUDENT' ? '/student-dashboard' : '/dashboard');
   };
 
   return (

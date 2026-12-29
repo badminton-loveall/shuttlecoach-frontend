@@ -152,13 +152,7 @@ export const TopNav: React.FC = () => {
     }
 
     // Coach roles — simplified nav
-    // Head coaches running more than one center get the cross-center summary.
-    const coachNav: NavEntry[] =
-      role === 'HEAD_COACH' && (memberships?.filter((m) => m.role === 'HEAD_COACH').length ?? 0) > 1
-        ? [COACH_NAV[0], { label: 'My Centers', path: '/my-centers' }, ...COACH_NAV.slice(1)]
-        : COACH_NAV;
-
-    return coachNav.map((entry) => {
+    return COACH_NAV.map((entry) => {
       if (isDropdown(entry) && entry.label === 'Users') {
         // Hide Coaches sub-item for ASSISTANT_COACH
         const items = role === 'HEAD_COACH'
@@ -193,6 +187,11 @@ export const TopNav: React.FC = () => {
   };
 
   const navItems = getNavItems();
+
+  // Head coaches running more than one center get the cross-center summary,
+  // listed in the profile menu between My Profile and Settings.
+  const hasMyCenters =
+    role === 'HEAD_COACH' && (memberships?.filter((m) => m.role === 'HEAD_COACH').length ?? 0) > 1;
 
   // Flatten all nav items for the mobile drawer
   const getMobileLinks = (): { label: string; path: string; isSubItem?: boolean; parentLabel?: string }[] => {
@@ -354,6 +353,11 @@ export const TopNav: React.FC = () => {
                 <Link to="/profile" className="topnav__profile-item">
                   My Profile
                 </Link>
+                {hasMyCenters && (
+                  <Link to="/my-centers" className="topnav__profile-item">
+                    My Centers
+                  </Link>
+                )}
                 {role === 'HEAD_COACH' && (
                   <Link to="/master-data" className="topnav__profile-item">
                     Settings
@@ -445,6 +449,15 @@ export const TopNav: React.FC = () => {
             >
               My Profile
             </Link>
+            {hasMyCenters && (
+              <Link
+                to="/my-centers"
+                className={`topnav__drawer-link ${isPathActive('/my-centers') ? 'topnav__drawer-link--active' : ''}`}
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                My Centers
+              </Link>
+            )}
             {(role === 'HEAD_COACH' || role === 'ASSISTANT_COACH') && (
               <Link
                 to="/master-data"
